@@ -23,6 +23,7 @@ import type {
 import { Brand, CompassArt, Matrix } from "./components";
 import { createShareCard, downloadBlob } from "./share";
 import {
+  HomeRolePreview,
   RoleDetail,
   RoleIndex,
   RoleMissing,
@@ -248,6 +249,7 @@ function Home({
           <span>題目、背景選項與分級採測試資料，結果供功能驗收</span>
         </p>
       </section>
+      <HomeRolePreview />
       <section className="content-section" id="about">
         <div className="section-heading">
           <span className="section-symbol">

@@ -66,6 +66,46 @@ export function RoleCard({ role }: { role: MarketingRole }) {
     </a>
   );
 }
+export function HomeRolePreview() {
+  return (
+    <section
+      className="content-section home-role-preview"
+      aria-labelledby="home-roles-heading"
+    >
+      <div className="home-role-heading">
+        <div>
+          <h2 id="home-roles-heading">先認識 20 個行銷角色</h2>
+          <p>看看行銷專業與 AI 工作能力，會搭配出什麼角色</p>
+        </div>
+        <a className="home-role-catalogue" href="/roles">
+          查看完整角色圖鑑
+          <ArrowRight size={17} aria-hidden="true" />
+        </a>
+      </div>
+      <p className="role-draft-note">
+        角色與技能說明為開發草案，正式職能標準及門檻待確認
+      </p>
+      <div className="home-role-grid">
+        {roles.map((role) => (
+          <a
+            className="home-role-card"
+            href={rolePath(role)}
+            key={role.code}
+            aria-label={`${role.name}，${role.M} × ${role.A}，查看角色與技能`}
+          >
+            <RolePortrait role={role} />
+            <div className="home-role-copy">
+              <h3>{role.name}</h3>
+              <p>
+                {role.M} × {role.A}
+              </p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
 export function RoleIndex() {
   useEffect(() => {
     document.title = "行銷角色圖鑑｜2027 行銷人戰力測驗";
