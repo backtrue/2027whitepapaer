@@ -111,7 +111,7 @@ describe("20 個獨立角色頁", () => {
     }
   });
   it("圖集尺寸及每個人物的獨立範圍維持一致", () => {
-    const image = readFileSync("design/roles-v1/role-atlas-v1.png");
+    const image = readFileSync("design/roles-v1/role-atlas-no-labels-v2.png");
     expect({
       width: image.readUInt32BE(16),
       height: image.readUInt32BE(20),

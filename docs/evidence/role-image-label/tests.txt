@@ -1,0 +1,12 @@
+
+> marketing-readiness-2027@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /Volumes/SD/Codex-Repos/2027whitepaper
+
+
+ Test Files  6 passed (6)
+      Tests  130 passed (130)
+   Start at  18:31:23
+   Duration  4.43s (tests 62%, import 24%, transform 14%)

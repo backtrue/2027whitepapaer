@@ -1,4 +1,4 @@
-import atlas from "../design/roles-v1/role-atlas-v1.png";
+import atlas from "../design/roles-v1/role-atlas-no-labels-v2.png";
 import type { MarketingRole } from "./roles";
 
 export const roleAtlasUrl = atlas;
