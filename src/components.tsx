@@ -1,4 +1,9 @@
 import { Check, Grid2X2, MoveUpRight } from "lucide-react";
+import {
+  isAdvancedTopic,
+  isArchivedScoring,
+  matrixLevels,
+} from "../shared/screening";
 import type { QuizResult } from "../shared/types";
 export function Brand() {
   return (
@@ -28,7 +33,7 @@ export function Matrix({
         <thead>
           <tr>
             <th scope="col">A / M</th>
-            {["M0", "M1", "M2", "M3", "M4"].map((m) => (
+            {matrixLevels.M.map((m) => (
               <th scope="col" key={m}>
                 {m}
               </th>
@@ -36,19 +41,28 @@ export function Matrix({
           </tr>
         </thead>
         <tbody>
-          {["A4", "A3", "A2", "A1"].map((a) => (
+          {[...matrixLevels.A].reverse().map((a) => (
             <tr key={a}>
               <th scope="row">{a}</th>
-              {["M0", "M1", "M2", "M3", "M4"].map((m) => {
+              {matrixLevels.M.map((m) => {
+                const unavailable = counts
+                  ? !Object.hasOwn(counts, `${m}:${a}`)
+                  : result &&
+                    !isArchivedScoring(result) &&
+                    (isAdvancedTopic(m) || isAdvancedTopic(a));
                 const active =
                   result?.position?.M === m && result.position.A === a;
                 return (
                   <td
                     key={m}
-                    className={active ? "located" : ""}
-                    aria-label={`${m} 與 ${a}${active ? "，目前測試定位" : ""}${counts ? `，${counts[`${m}:${a}`]} 筆` : ""}`}
+                    className={
+                      active ? "located" : unavailable ? "matrix-evidence" : ""
+                    }
+                    aria-label={`${m} 與 ${a}${active ? "，目前測試定位" : ""}${unavailable ? "，須實務證據" : counts ? `，${counts[`${m}:${a}`]} 筆` : ""}`}
                   >
-                    {active ? (
+                    {unavailable ? (
+                      "須實證"
+                    ) : active ? (
                       <Check size={21} aria-hidden="true" />
                     ) : counts ? (
                       counts[`${m}:${a}`]

@@ -29,7 +29,13 @@ import {
   RoleMissing,
   ResultRoleSummary,
 } from "./RolePages";
+import {
+  isAdvancedTopic,
+  isArchivedScoring,
+  onlineLimitNote,
+} from "../shared/screening";
 import { resolveRoleRoute } from "./roles";
+import { QuestionPrompt } from "./QuestionPrompt";
 
 const DRAFT_KEY = "marketing-quiz-draft",
   RESULT_KEY = "marketing-quiz-result";
@@ -149,7 +155,12 @@ export function App() {
         ) : (
           <Loading error={error} />
         )
-      ) : path === "/result" && receipt ? (
+      ) : path === "/result" && !quiz ? (
+        <Loading error={error} />
+      ) : path === "/result" &&
+        receipt &&
+        receipt.result.version_id === quiz?.version_id &&
+        receipt.result.rules_version === quiz?.rules_version ? (
         <Result receipt={receipt} restart={start} />
       ) : (
         <Home start={start} ready={!!quiz} error={error} />
@@ -246,7 +257,7 @@ function Home({
         <Sparkles size={21} />
         <p>
           現在開放開發測試版體驗
-          <span>題目、背景選項與分級採測試資料，結果供功能驗收</span>
+          <span>線上最高推定至 M2、A2。完整角色圖鑑收錄 20 種組合</span>
         </p>
       </section>
       <HomeRolePreview />
@@ -350,7 +361,8 @@ function Quiz({
     storeSession(DRAFT_KEY, draft);
   }, [draft]);
   useEffect(() => {
-    title.current?.focus();
+    title.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, [draft.index]);
   const q = quiz.questions[draft.index],
     count = quiz.questions.filter((q) => draft.selected[q.question_id]).length;
@@ -428,11 +440,13 @@ function Quiz({
                 ? "背景資料"
                 : "情境判斷"}
           </span>
-          <span>開發測試題</span>
+          <span>
+            {isAdvancedTopic(q.level_tag) && !isArchivedScoring(quiz)
+              ? "高階參考題"
+              : "開發測試題"}
+          </span>
         </div>
-        <h1 tabIndex={-1} ref={title}>
-          {q.prompt.replace(/^【測試題】|^【測試選項】/, "")}
-        </h1>
+        <QuestionPrompt prompt={q.prompt} titleRef={title} />
         <p className="question-hint">
           {q.type === "self_report"
             ? "請依實際工作經驗選擇，經驗自評將獨立記錄"
@@ -520,7 +534,7 @@ function Quiz({
     </main>
   );
 }
-function Result({
+export function Result({
   receipt,
   restart,
 }: {
@@ -570,7 +584,7 @@ function Result({
         </div>
         <p>測驗已完成</p>
         <h1>看見你的雙軸測試定位</h1>
-        <p className="result-intro">兩個面向各自累積，接著找出下一步</p>
+        <p className="result-intro">{onlineLimitNote}</p>
         <div className="test-notice">
           開發測試版｜題目與門檻供功能驗收，正式內容待作者確認
         </div>
@@ -601,6 +615,15 @@ function Result({
                 道經驗自評，自評內容由填答者提供
               </p>
             )}
+            {result[axis].advanced && (
+              <p className="self-report-note">
+                其中高階情境題答對 {result[axis].advanced.correct} /{" "}
+                {result[axis].advanced.total} 題
+                {result[axis].advanced.self_report_count > 0 &&
+                  `，另有 ${result[axis].advanced.self_report_count} 題高階經驗自評`}
+                。高階題供學習參考
+              </p>
+            )}
             <div className="next-step">
               <strong>下一步</strong>
               <p>{result[axis].next}</p>
@@ -611,10 +634,10 @@ function Result({
       <section className="result-matrix">
         <div>
           <h2>你的雙軸位置</h2>
-          <p>5 個 M 階段 × 4 個 A 階段</p>
+          <p>完整矩陣共 20 格。線上可推定 6 格，其餘組合須以實務證據確認</p>
           {result.position ? (
             <p className="position-label">
-              目前測試定位：{result.position.M} × {result.position.A}
+              線上初步推定 {result.position.M} × {result.position.A}
             </p>
           ) : (
             <div className="unpositioned">
@@ -846,6 +869,11 @@ function Admin() {
               : "本版本有效完成樣本"}
             ｜評分版本 {stats.rules_version}
           </div>
+          <p className="muted">
+            {isArchivedScoring(stats)
+              ? "歷史開發版，依該版原規則顯示，請與新版分開解讀"
+              : onlineLimitNote}
+          </p>
           <div className="admin-metrics">
             <div>
               <span>有效完成紀錄</span>
@@ -876,7 +904,11 @@ function Admin() {
             </section>
           </div>
           <section className="admin-panel">
-            <h2>20 格交叉分布</h2>
+            <h2>
+              {isArchivedScoring(stats)
+                ? "歷史版本交叉分布"
+                : "線上推定交叉分布"}
+            </h2>
             <p>
               可定位樣本 {stats.located} 筆，矩陣外 {stats.unpositioned} 筆
             </p>
@@ -919,7 +951,7 @@ function Admin() {
                 </table>
               </div>
               <details>
-                <summary>查看各背景選項的 20 格分布</summary>
+                <summary>查看各背景選項的雙軸分布</summary>
                 {stats.background[id].map((c) => (
                   <div className="cohort-matrix" key={c.option_id}>
                     <h3>
@@ -962,7 +994,11 @@ function Admin() {
                 <details key={q.question_id}>
                   <summary>
                     <span>
-                      {q.question_id}　{q.prompt}
+                      {q.question_id}　{q.level_tag}{" "}
+                      {isAdvancedTopic(q.level_tag) &&
+                        !isArchivedScoring(stats) &&
+                        "高階參考題　"}
+                      {q.prompt}
                     </span>
                     <strong>
                       {q.type === "objective"

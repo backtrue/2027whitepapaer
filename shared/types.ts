@@ -26,6 +26,7 @@ export type SubmissionInput = {
   answers: Answer[];
 };
 export type AxisResult = {
+  advanced?: { correct: number; total: number; self_report_count: number };
   status: Status;
   level: string | null;
   label: string;
@@ -73,6 +74,7 @@ export type Statistics = {
     question_id: string;
     prompt: string;
     type: QuestionType;
+    level_tag: string;
     denominator: number;
     correct: number | null;
     correct_rate: number | null;

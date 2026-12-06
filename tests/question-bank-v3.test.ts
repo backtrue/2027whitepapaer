@@ -138,8 +138,8 @@ describe("v3 migration 與實際環境設定", () => {
     oldReceipt: Receipt,
     oldInput: { submission_id: string; version_id: string; answers: Answer[] },
     script: string;
-  const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8")) as {
-    vars: Record<string, string>;
+  const config = {
+    vars: { APP_ENV: "development", ACTIVE_QUIZ_VERSION: quiz.version_id },
   };
   const token = "isolated-v3-test-admin-token-at-least-32-chars";
   const options = (vars: Record<string, string>) =>
@@ -200,7 +200,7 @@ describe("v3 migration 與實際環境設定", () => {
   afterAll(async () => {
     await mf?.dispose();
   });
-  it("正式服務使用的設定會選出 v3 開發題庫", async () => {
+  it("指定 v3 的歷史開發設定可讀取 v3 題庫", async () => {
     expect(config.vars.ACTIVE_QUIZ_VERSION).toBe(quiz.version_id);
     const response = await mf.dispatchFetch("http://localhost/api/quiz");
     expect(response.status).toBe(200);

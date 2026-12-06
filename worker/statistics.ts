@@ -11,10 +11,10 @@ const distribution = (quiz: QuizDefinition, axis: Axis): Distribution =>
       "undetermined",
     ].map((k) => [k, 0]),
   );
-const matrix = () =>
+const matrix = (quiz: QuizDefinition) =>
   Object.fromEntries(
-    ["M0", "M1", "M2", "M3", "M4"].flatMap((m) =>
-      ["A1", "A2", "A3", "A4"].map((a) => [`${m}:${a}`, 0]),
+    quiz.rules.M.levels.flatMap((m) =>
+      quiz.rules.A.levels.map((a) => [`${m.code}:${a.code}`, 0]),
     ),
   );
 
@@ -35,7 +35,7 @@ export function calculateStatistics(
     unpositioned: 0,
     M: distribution(quiz, "M"),
     A: distribution(quiz, "A"),
-    matrix: matrix(),
+    matrix: matrix(quiz),
     background: {},
     role_by_experience: [],
     questions: [],
@@ -58,7 +58,7 @@ export function calculateStatistics(
       );
       const M = distribution(quiz, "M"),
         A = distribution(quiz, "A"),
-        cells = matrix();
+        cells = matrix(quiz);
       let located = 0;
       cohort.forEach((r) => {
         M[r.result.M.level ?? r.result.M.status]++;
@@ -109,6 +109,7 @@ export function calculateStatistics(
         question_id: q.question_id,
         prompt: q.prompt,
         type: q.type,
+        level_tag: q.level_tag,
         denominator: records.length,
         correct,
         correct_rate:

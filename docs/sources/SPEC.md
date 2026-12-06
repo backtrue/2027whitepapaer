@@ -6,6 +6,8 @@
 
 修訂識別：AHj4eMQ6hLeF3eO3aarJxvBz9BukNzGjlIhuixSy2DOU0bAApjv552ebF0cDQTdnZJG1SDpRr54BKIfjtvbSXAb6WldFhv9aJTauvEORUe8
 
+本機開發版補充（2026-12-07，依作者本次指示及白皮書第四章）：線上分軸逐階推定至 M2、A2。高階情境與自評保留供學習及逐題統計，進階職能需另看實務證據。結果頁、圖卡、按版本的分布、交叉表與 CSV 使用同一判定。20 格完整矩陣中有 6 格可由本版線上結果定位，其餘格標示需實務證據。歷史測試紀錄依原版本解讀。以下保留 Google 文件原始快照
+
 2027 行銷人戰力測驗｜功能與技術規格 v0.1
 
 2026-12-06｜Codex開發交接稿

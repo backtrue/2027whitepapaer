@@ -1,6 +1,8 @@
 import { writeFileSync } from "node:fs";
 import { developmentQuiz, draftQuiz } from "../fixtures/development";
 import { developmentQuizV3 } from "../fixtures/development-v3";
+import { developmentQuizV5 } from "../fixtures/development-v5";
+import { developmentQuizV4 } from "../fixtures/development-v4";
 import type { QuizDefinition } from "../worker/model";
 import { validateDefinition } from "../worker/engine";
 const sql = (v: unknown) =>
@@ -8,7 +10,7 @@ const sql = (v: unknown) =>
     ? "NULL"
     : typeof v === "boolean"
       ? String(Number(v))
-      : `'${String(v).replaceAll("'", "''")}'`;
+      : `'${String(v).replaceAll("'", "''").replaceAll("\n", "' || char(10) || '")}'`;
 function generate(quizzes: QuizDefinition[], path: string) {
   const lines = ["-- 開發測試資料；正式題庫與門檻待作者確認"];
   for (const quiz of quizzes) {
@@ -28,4 +30,9 @@ generate(
   "migrations/0002_development_fixtures.sql",
 );
 generate([developmentQuizV3], "migrations/0003_development_scenarios.sql");
+generate(
+  [developmentQuizV4],
+  "migrations/0004_development_question_clarity.sql",
+);
+generate([developmentQuizV5], "migrations/0005_whitepaper_screening.sql");
 console.log("開發測試版本 SQL 已產生");

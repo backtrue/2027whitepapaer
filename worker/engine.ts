@@ -6,6 +6,12 @@ import type {
   QuizResult,
   SubmissionInput,
 } from "../shared/types";
+import {
+  isArchivedScoring,
+  matrixLevels,
+  screeningLevels,
+  isAdvancedTopic,
+} from "../shared/screening";
 import type { QuizDefinition } from "./model";
 
 export class InputError extends Error {
@@ -23,6 +29,7 @@ const exactKeys = (v: Record<string, unknown>, keys: string[]) =>
   keys.every((k) => Object.hasOwn(v, k));
 
 export function validateDefinition(quiz: QuizDefinition): void {
+  const legacy = isArchivedScoring(quiz);
   const ids = new Set(quiz.questions.map((q) => q.question_id));
   const ordered = [...quiz.questions].sort(
     (a, b) => a.display_order - b.display_order,
@@ -47,6 +54,12 @@ export function validateDefinition(quiz: QuizDefinition): void {
     throw new Error("題庫須依序提供 12 道 M 題、8 道 A 題及 3 道背景題");
   for (const q of quiz.questions) {
     if (
+      !legacy &&
+      q.axis !== "background" &&
+      !matrixLevels[q.axis].includes(q.level_tag)
+    )
+      throw new Error("題目須指定對應軸的職能主題");
+    if (
       !q.prompt ||
       q.options.length < 2 ||
       new Set(q.options.map((o) => o.option_id)).size !== q.options.length ||
@@ -66,11 +79,14 @@ export function validateDefinition(quiz: QuizDefinition): void {
       !Number.isInteger(rule.minimum_evidence) ||
       rule.minimum_evidence < 1 ||
       rule.minimum_evidence >
-        quiz.questions.filter((q) => q.axis === axis).length
+        quiz.questions.filter(
+          (q) =>
+            q.axis === axis &&
+            (legacy || screeningLevels[axis].includes(q.level_tag)),
+        ).length
     )
       throw new Error("判定證據數需確認");
-    const codes =
-      axis === "M" ? ["M0", "M1", "M2", "M3", "M4"] : ["A1", "A2", "A3", "A4"];
+    const codes = (legacy ? matrixLevels : screeningLevels)[axis];
     if (rule.levels.map((l) => l.code).join() !== codes.join())
       throw new Error("級別順序需確認");
     for (const l of rule.levels) {
@@ -89,6 +105,7 @@ export function validateDefinition(quiz: QuizDefinition): void {
                   (q) =>
                     q.question_id === id &&
                     q.axis === axis &&
+                    (legacy || q.level_tag === l.code) &&
                     q.type === "objective",
                 ),
             )
@@ -99,6 +116,7 @@ export function validateDefinition(quiz: QuizDefinition): void {
             (q) =>
               q.question_id === c.question_id &&
               q.axis === axis &&
+              (legacy || q.level_tag === l.code) &&
               q.type === "self_report",
           );
           if (
@@ -190,13 +208,28 @@ export function scoreQuiz(quiz: QuizDefinition, answers: Answer[]): QuizResult {
     const qs = quiz.questions.filter((q) => q.axis === axis);
     const objective = qs.filter((q) => q.type === "objective");
     const self = qs.filter((q) => q.type === "self_report");
-    const evidence = qs.filter((q) =>
+    const eligible = isArchivedScoring(quiz)
+      ? qs
+      : qs.filter((q) => screeningLevels[axis].includes(q.level_tag));
+    const evidence = eligible.filter((q) =>
       q.options.some(
         (o) =>
           o.option_id === selected.get(q.question_id) && o.evidence !== false,
       ),
     ).length;
+    const advanced = qs.filter((q) => isAdvancedTopic(q.level_tag));
+    const highObjective = advanced.filter((q) => q.type === "objective");
     const summary = {
+      ...(!isArchivedScoring(quiz) && {
+        advanced: {
+          correct: highObjective.filter(
+            (q) => selected.get(q.question_id) === q.correct_option_id,
+          ).length,
+          total: highObjective.length,
+          self_report_count: advanced.filter((q) => q.type === "self_report")
+            .length,
+        },
+      }),
       objective: {
         correct: objective.filter(
           (q) => selected.get(q.question_id) === q.correct_option_id,

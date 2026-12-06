@@ -1,4 +1,5 @@
 import type { QuizResult } from "../shared/types";
+import { isArchivedScoring, onlineLimitNote } from "../shared/screening";
 import { getResultRole } from "./roles";
 import { roleAtlasUrl, rolePortraitRegion } from "./role-portrait";
 
@@ -65,7 +66,9 @@ export async function createShareCard(result: QuizResult): Promise<Blob> {
     ctx.font = `${role ? "700 34px" : "700 46px"} "PingFang TC", "Microsoft JhengHei", sans-serif`;
     ctx.fillText(
       result[axis].level
-        ? `${result[axis].level}${result.development ? " 測試定位" : ""}`
+        ? isArchivedScoring(result)
+          ? `${result[axis].level} 測試定位`
+          : `${result[axis].level} 初步推定`
         : result[axis].label,
       x + 30,
       role ? 382 : 355,
@@ -76,9 +79,9 @@ export async function createShareCard(result: QuizResult): Promise<Blob> {
   ctx.fillStyle = "#52626A";
   ctx.font = '500 21px "PingFang TC", "Microsoft JhengHei", sans-serif';
   ctx.fillText(
-    result.development
+    isArchivedScoring(result)
       ? "開發測試版｜級別與文案供功能驗收，正式內容待確認"
-      : "初步測驗定位，實際職能需另行評估",
+      : `${result.development ? "開發測試版｜" : ""}${onlineLimitNote}`,
     64,
     490,
   );

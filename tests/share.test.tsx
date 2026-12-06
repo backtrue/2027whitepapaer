@@ -168,3 +168,28 @@ describe("結果頁與分享圖卡的角色一致性", () => {
     await expect(createShareCard(valid)).rejects.toThrow("請再試一次下載圖卡");
   });
 });
+
+it("v5 全答對圖卡顯示 M2、A2 的角色圖像與線上範圍", async () => {
+  const { developmentQuizV5: quiz } =
+    await import("../fixtures/development-v5");
+  const result = scoreQuiz(
+    quiz,
+    quiz.questions.map((q) => ({
+      question_id: q.question_id,
+      option_id: q.correct_option_id ?? q.options[0].option_id,
+    })),
+  );
+  await createShareCard(result);
+  expect(texts()).toContain("企劃整合師");
+  expect(texts()).toContain("M2 初步推定");
+  expect(texts()).toContain("A2 初步推定");
+  expect(texts().join(" ")).toContain("線上最高推定至 M2、A2");
+  expect(ctx.drawImage.mock.calls[0].slice(1, 5)).toEqual(
+    (() => {
+      const { x, y, width, height } = rolePortraitRegion(
+        roles.find((r) => r.code === "M2A2")!,
+      );
+      return [x, y, width, height];
+    })(),
+  );
+});
