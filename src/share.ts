@@ -1,0 +1,73 @@
+import type { QuizResult } from "../shared/types";
+export async function createShareCard(result: QuizResult): Promise<Blob> {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 630;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("此瀏覽器的圖卡功能待啟用");
+  await document.fonts.ready;
+  ctx.fillStyle = "#F8FBFA";
+  ctx.fillRect(0, 0, 1200, 630);
+  ctx.fillStyle = "#E1EFEB";
+  ctx.beginPath();
+  ctx.ellipse(1110, 130, 400, 390, -0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#255C57";
+  ctx.font = '600 28px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.fillText("2027 行銷人戰力測驗", 64, 76);
+  ctx.fillStyle = "#273849";
+  ctx.font = '700 48px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.fillText(
+    result.development ? "我的雙軸測試定位" : "我的雙軸初步定位",
+    64,
+    165,
+  );
+  const label = (axis: "M" | "A", x: number, title: string, color: string) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, 220, 505, 210);
+    ctx.fillStyle = "#273849";
+    ctx.font = '500 25px "PingFang TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText(title, x + 30, 267);
+    ctx.font = '700 46px "PingFang TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText(
+      result[axis].level
+        ? `${result[axis].level}${result.development ? " 測試定位" : ""}`
+        : result[axis].label,
+      x + 30,
+      355,
+    );
+  };
+  label("M", 64, "M 行銷專業", "#E1EFEB");
+  label("A", 631, "A AI 工作能力", "#ECE9F5");
+  ctx.fillStyle = "#52626A";
+  ctx.font = '500 21px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.fillText(
+    result.development
+      ? "開發測試版｜級別與文案供功能驗收，正式內容待確認"
+      : "初步測驗定位，實際職能需另行評估",
+    64,
+    490,
+  );
+  ctx.font = '400 19px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.fillText(
+    `題庫 ${result.version_id}　評分 ${result.rules_version}`,
+    64,
+    532,
+  );
+  ctx.fillStyle = "#255C57";
+  ctx.font = '500 22px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  ctx.fillText(`${location.origin}/`, 64, 581);
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, "image/png"),
+  );
+  if (!blob) throw new Error("請再試一次下載圖卡");
+  return blob;
+}
+export function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob),
+    a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}

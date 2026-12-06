@@ -1,0 +1,997 @@
+{
+  "version_id": "dev-2027-v1",
+  "rules_version": "dev-rules-v1",
+  "development": true,
+  "total": 2,
+  "located": 1,
+  "unpositioned": 1,
+  "M": {
+    "M0": 0,
+    "M1": 0,
+    "M2": 0,
+    "M3": 0,
+    "M4": 1,
+    "below_minimum": 0,
+    "undetermined": 1
+  },
+  "A": {
+    "A1": 0,
+    "A2": 0,
+    "A3": 0,
+    "A4": 1,
+    "below_minimum": 0,
+    "undetermined": 1
+  },
+  "matrix": {
+    "M0:A1": 0,
+    "M0:A2": 0,
+    "M0:A3": 0,
+    "M0:A4": 0,
+    "M1:A1": 0,
+    "M1:A2": 0,
+    "M1:A3": 0,
+    "M1:A4": 0,
+    "M2:A1": 0,
+    "M2:A2": 0,
+    "M2:A3": 0,
+    "M2:A4": 0,
+    "M3:A1": 0,
+    "M3:A2": 0,
+    "M3:A3": 0,
+    "M3:A4": 0,
+    "M4:A1": 0,
+    "M4:A2": 0,
+    "M4:A3": 0,
+    "M4:A4": 1
+  },
+  "background": {
+    "role": [
+      {
+        "option_id": "role_1",
+        "label": "行銷執行（測試）",
+        "count": 1,
+        "M": {
+          "M0": 0,
+          "M1": 0,
+          "M2": 0,
+          "M3": 0,
+          "M4": 1,
+          "below_minimum": 0,
+          "undetermined": 0
+        },
+        "A": {
+          "A1": 0,
+          "A2": 0,
+          "A3": 0,
+          "A4": 1,
+          "below_minimum": 0,
+          "undetermined": 0
+        },
+        "matrix": {
+          "M0:A1": 0,
+          "M0:A2": 0,
+          "M0:A3": 0,
+          "M0:A4": 0,
+          "M1:A1": 0,
+          "M1:A2": 0,
+          "M1:A3": 0,
+          "M1:A4": 0,
+          "M2:A1": 0,
+          "M2:A2": 0,
+          "M2:A3": 0,
+          "M2:A4": 0,
+          "M3:A1": 0,
+          "M3:A2": 0,
+          "M3:A3": 0,
+          "M3:A4": 0,
+          "M4:A1": 0,
+          "M4:A2": 0,
+          "M4:A3": 0,
+          "M4:A4": 1
+        },
+        "located": 1
+      },
+      {
+        "option_id": "role_2",
+        "label": "行銷企劃（測試）",
+        "count": 0,
+        "M": {
+          "M0": 0,
+          "M1": 0,
+          "M2": 0,
+          "M3": 0,
+          "M4": 0,
+          "below_minimum": 0,
+          "undetermined": 0
+        },
+        "A": {
+          "A1": 0,
+          "A2": 0,
+          "A3": 0,
+          "A4": 0,
+          "below_minimum": 0,
+          "undetermined": 0
+        },
+        "matrix": {
+          "M0:A1": 0,
+          "M0:A2": 0,
+          "M0:A3": 0,
+          "M0:A4": 0,
+          "M1:A1": 0,
+          "M1:A2": 0,
+          "M1:A3": 0,
+          "M1:A4": 0,
+          "M2:A1": 0,
+          "M2:A2": 0,
+          "M2:A3": 0,
+          "M2:A4": 0,
+          "M3:A1": 0,
+          "M3:A2": 0,
+          "M3:A3": 0,
+          "M3:A4": 0,
+          "M4:A1": 0,
+          "M4:A2": 0,
+          "M4:A3": 0,
+          "M4:A4": 0
+        },
+        "located": 0
+      },
+      {
+        "option_id": "role_3",
+        "label": "團隊管理（測試）",
+        "count": 0,
+        "M": {
+          "M0": 0,
+          "M1": 0,
+          "M2": 0,
+          "M3": 0,
+          "M4": 0,
+          "below_minimum": 0,
+          "undetermined": 0
+        },
+        "A": {
+          "A1": 0,
+          "A2": 0,
+          "A3": 0,
+          "A4": 0,
+          "below_minimum": 0,
+          "undetermined": 0
+        },
+        "matrix": {
+          "M0:A1": 0,
+          "M0:A2": 0,
+          "M0:A3": 0,
+          "M0:A4": 0,
+          "M1:A1": 0,
+          "M1:A2": 0,
+          "M1:A3": 0,
+          "M1:A4": 0,
+          "M2:A1": 0,
+          "M2:A2": 0,
+          "M2:A3": 0,
+          "M2:A4": 0,
+          "M3:A1": 0,
+          "M3:A2": 0,
+          "M3:A3": 0,
+          "M3:A4": 0,
+          "M4:A1": 0,
+          "M4:A2": 0,
+          "M4:A3": 0,
+          "M4:A4": 0
+        },
+        "located": 0
+      },
+      {
+        "option_id": "role_4",
+        "label": "其他／暫不提供",
+        "count": 1,
+        "M": {
+          "M0": 0,
+          "M1": 0,
+          "M2": 0,
+          "M3": 0,
+          "M4": 0,
+          "below_minimum": 0,
+          "undetermined": 1
+        },
+        "A": {
+          "A1": 0,
+          "A2": 0,
+          "A3": 0,
+          "A4": 0,
+          "below_minimum": 0,
+          "undetermined": 1
+        },
+        "matrix": {
+          "M0:A1": 0,
+          "M0:A2": 0,
+          "M0:A3": 0,
+          "M0:A4": 0,
+          "M1:A1": 0,
+          "M1:A2": 0,
+          "M1:A3": 0,
+          "M1:A4": 0,
+          "M2:A1": 0,
+          "M2:A2": 0,
+          "M2:A3": 0,
+          "M2:A4": 0,
+          "M3:A1": 0,
+          "M3:A2": 0,
+          "M3:A3": 0,
+          "M3:A4": 0,
+          "M4:A1": 0,
+          "M4:A2": 0,
+          "M4:A3": 0,
+          "M4:A4": 0
+        },
+        "located": 0
+      }
+    ],
+    "experience": [
+      {
+        "option_id": "experience_1",
+        "label": "未滿 1 年（測試）",
+        "count": 1,
+        "M": {
+          "M0": 0,
+          "M1": 0,
+          "M2": 0,
+          "M3": 0,
+          "M4": 1,
+          "below_minimum": 0,
+          "undetermined": 0
+        },
+        "A": {
+          "A1": 0,
+          "A2": 0,
+          "A3": 0,
+          "A4": 1,
+          "below_minimum": 0,
+          "undetermined": 0
+        },
+        "matrix": {
+          "M0:A1": 0,
+          "M0:A2": 0,
+          "M0:A3": 0,
+          "M0:A4": 0,
+          "M1:A1": 0,
+          "M1:A2": 0,
+          "M1:A3": 0,
+          "M1:A4": 0,
+          "M2:A1": 0,
+          "M2:A2": 0,
+          "M2:A3": 0,
+          "M2:A4": 0,
+          "M3:A1": 0,
+          "M3:A2": 0,
+          "M3:A3": 0,
+          "M3:A4": 0,
+          "M4:A1": 0,
+          "M4:A2": 0,
+          "M4:A3": 0,
+          "M4:A4": 1
+        },
+        "located": 1
+      },
+      {
+        "option_id": "experience_2",
+        "label": "1–3 年（測試）",
+        "count": 0,
+        "M": {
+          "M0": 0,
+          "M1": 0,
+          "M2": 0,
+          "M3": 0,
+          "M4": 0,
+          "below_minimum": 0,
+          "undetermined": 0
+        },
+        "A": {
+          "A1": 0,
+          "A2": 0,
+          "A3": 0,
+          "A4": 0,
+          "below_minimum": 0,
+          "undetermined": 0
+        },
+        "matrix": {
+          "M0:A1": 0,
+          "M0:A2": 0,
+          "M0:A3": 0,
+          "M0:A4": 0,
+          "M1:A1": 0,
+          "M1:A2": 0,
+          "M1:A3": 0,
+          "M1:A4": 0,
+          "M2:A1": 0,
+          "M2:A2": 0,
+          "M2:A3": 0,
+          "M2:A4": 0,
+          "M3:A1": 0,
+          "M3:A2": 0,
+          "M3:A3": 0,
+          "M3:A4": 0,
+          "M4:A1": 0,
+          "M4:A2": 0,
+          "M4:A3": 0,
+          "M4:A4": 0
+        },
+        "located": 0
+      },
+      {
+        "option_id": "experience_3",
+        "label": "4 年以上（測試）",
+        "count": 0,
+        "M": {
+          "M0": 0,
+          "M1": 0,
+          "M2": 0,
+          "M3": 0,
+          "M4": 0,
+          "below_minimum": 0,
+          "undetermined": 0
+        },
+        "A": {
+          "A1": 0,
+          "A2": 0,
+          "A3": 0,
+          "A4": 0,
+          "below_minimum": 0,
+          "undetermined": 0
+        },
+        "matrix": {
+          "M0:A1": 0,
+          "M0:A2": 0,
+          "M0:A3": 0,
+          "M0:A4": 0,
+          "M1:A1": 0,
+          "M1:A2": 0,
+          "M1:A3": 0,
+          "M1:A4": 0,
+          "M2:A1": 0,
+          "M2:A2": 0,
+          "M2:A3": 0,
+          "M2:A4": 0,
+          "M3:A1": 0,
+          "M3:A2": 0,
+          "M3:A3": 0,
+          "M3:A4": 0,
+          "M4:A1": 0,
+          "M4:A2": 0,
+          "M4:A3": 0,
+          "M4:A4": 0
+        },
+        "located": 0
+      },
+      {
+        "option_id": "experience_4",
+        "label": "暫不提供",
+        "count": 1,
+        "M": {
+          "M0": 0,
+          "M1": 0,
+          "M2": 0,
+          "M3": 0,
+          "M4": 0,
+          "below_minimum": 0,
+          "undetermined": 1
+        },
+        "A": {
+          "A1": 0,
+          "A2": 0,
+          "A3": 0,
+          "A4": 0,
+          "below_minimum": 0,
+          "undetermined": 1
+        },
+        "matrix": {
+          "M0:A1": 0,
+          "M0:A2": 0,
+          "M0:A3": 0,
+          "M0:A4": 0,
+          "M1:A1": 0,
+          "M1:A2": 0,
+          "M1:A3": 0,
+          "M1:A4": 0,
+          "M2:A1": 0,
+          "M2:A2": 0,
+          "M2:A3": 0,
+          "M2:A4": 0,
+          "M3:A1": 0,
+          "M3:A2": 0,
+          "M3:A3": 0,
+          "M3:A4": 0,
+          "M4:A1": 0,
+          "M4:A2": 0,
+          "M4:A3": 0,
+          "M4:A4": 0
+        },
+        "located": 0
+      }
+    ]
+  },
+  "role_by_experience": [
+    {
+      "role": "行銷執行（測試）",
+      "experience": "未滿 1 年（測試）",
+      "count": 1
+    },
+    {
+      "role": "行銷執行（測試）",
+      "experience": "1–3 年（測試）",
+      "count": 0
+    },
+    {
+      "role": "行銷執行（測試）",
+      "experience": "4 年以上（測試）",
+      "count": 0
+    },
+    {
+      "role": "行銷執行（測試）",
+      "experience": "暫不提供",
+      "count": 0
+    },
+    {
+      "role": "行銷企劃（測試）",
+      "experience": "未滿 1 年（測試）",
+      "count": 0
+    },
+    {
+      "role": "行銷企劃（測試）",
+      "experience": "1–3 年（測試）",
+      "count": 0
+    },
+    {
+      "role": "行銷企劃（測試）",
+      "experience": "4 年以上（測試）",
+      "count": 0
+    },
+    {
+      "role": "行銷企劃（測試）",
+      "experience": "暫不提供",
+      "count": 0
+    },
+    {
+      "role": "團隊管理（測試）",
+      "experience": "未滿 1 年（測試）",
+      "count": 0
+    },
+    {
+      "role": "團隊管理（測試）",
+      "experience": "1–3 年（測試）",
+      "count": 0
+    },
+    {
+      "role": "團隊管理（測試）",
+      "experience": "4 年以上（測試）",
+      "count": 0
+    },
+    {
+      "role": "團隊管理（測試）",
+      "experience": "暫不提供",
+      "count": 0
+    },
+    {
+      "role": "其他／暫不提供",
+      "experience": "未滿 1 年（測試）",
+      "count": 0
+    },
+    {
+      "role": "其他／暫不提供",
+      "experience": "1–3 年（測試）",
+      "count": 0
+    },
+    {
+      "role": "其他／暫不提供",
+      "experience": "4 年以上（測試）",
+      "count": 0
+    },
+    {
+      "role": "其他／暫不提供",
+      "experience": "暫不提供",
+      "count": 1
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "M01",
+      "prompt": "【測試題】專案啟動時，測試案例要求先確認哪一項？",
+      "type": "objective",
+      "denominator": 2,
+      "correct": 1,
+      "correct_rate": 0.5,
+      "options": [
+        {
+          "option_id": "a",
+          "text": "確認目標與交付內容",
+          "count": 1
+        },
+        {
+          "option_id": "b",
+          "text": "先增加工作項目",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "不知道",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "M02",
+      "prompt": "【測試題】測試案例中，上線前哪個動作有助於確認連結可用？",
+      "type": "objective",
+      "denominator": 2,
+      "correct": 1,
+      "correct_rate": 0.5,
+      "options": [
+        {
+          "option_id": "a",
+          "text": "實際開啟目標頁面",
+          "count": 1
+        },
+        {
+          "option_id": "b",
+          "text": "只看檔案名稱",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "不知道",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "M03",
+      "prompt": "【測試題】測試案例希望比較兩份素材，哪個安排較容易比較？",
+      "type": "objective",
+      "denominator": 2,
+      "correct": 1,
+      "correct_rate": 0.5,
+      "options": [
+        {
+          "option_id": "a",
+          "text": "先設定一致的比較條件",
+          "count": 1
+        },
+        {
+          "option_id": "b",
+          "text": "同時更換所有條件",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "不知道",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "M04",
+      "prompt": "【測試題】測試報表的數據欄位留白時，第一步應做什麼？",
+      "type": "objective",
+      "denominator": 2,
+      "correct": 1,
+      "correct_rate": 0.5,
+      "options": [
+        {
+          "option_id": "a",
+          "text": "確認資料是否已取得",
+          "count": 1
+        },
+        {
+          "option_id": "b",
+          "text": "直接把留白填成零",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "不知道",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "M05",
+      "prompt": "【測試題】測試案例要排定企劃工作，哪個資訊應先確認？",
+      "type": "objective",
+      "denominator": 2,
+      "correct": 1,
+      "correct_rate": 0.5,
+      "options": [
+        {
+          "option_id": "a",
+          "text": "目標、對象與資源",
+          "count": 1
+        },
+        {
+          "option_id": "b",
+          "text": "簡報的背景顏色",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "不知道",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "M06",
+      "prompt": "【測試題】測試案例要估計活動成本，應納入什麼？",
+      "type": "objective",
+      "denominator": 2,
+      "correct": 1,
+      "correct_rate": 0.5,
+      "options": [
+        {
+          "option_id": "a",
+          "text": "案例列出的相關費用",
+          "count": 1
+        },
+        {
+          "option_id": "b",
+          "text": "只列廣告費",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "不知道",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "M07",
+      "prompt": "【測試題】測試報表要比較兩段期間，先確認什麼？",
+      "type": "objective",
+      "denominator": 2,
+      "correct": 1,
+      "correct_rate": 0.5,
+      "options": [
+        {
+          "option_id": "a",
+          "text": "期間長度與指標定義",
+          "count": 1
+        },
+        {
+          "option_id": "b",
+          "text": "圖表顏色是否相同",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "不知道",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "M08",
+      "prompt": "【測試題】測試案例中，團隊任務有相依關係時如何安排？",
+      "type": "objective",
+      "denominator": 2,
+      "correct": 1,
+      "correct_rate": 0.5,
+      "options": [
+        {
+          "option_id": "a",
+          "text": "確認先後順序與負責人",
+          "count": 1
+        },
+        {
+          "option_id": "b",
+          "text": "只依文件檔名排序",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "不知道",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "M09",
+      "prompt": "【測試題】測試案例要檢查預算使用，應比較什麼？",
+      "type": "objective",
+      "denominator": 2,
+      "correct": 1,
+      "correct_rate": 0.5,
+      "options": [
+        {
+          "option_id": "a",
+          "text": "已列支出與可用預算",
+          "count": 1
+        },
+        {
+          "option_id": "b",
+          "text": "只看素材數量",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "不知道",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "M10",
+      "prompt": "【測試題】測試案例看到成效變化時，先做哪一步？",
+      "type": "objective",
+      "denominator": 2,
+      "correct": 1,
+      "correct_rate": 0.5,
+      "options": [
+        {
+          "option_id": "a",
+          "text": "查核資料與同期變更",
+          "count": 1
+        },
+        {
+          "option_id": "b",
+          "text": "直接指定單一原因",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "不知道",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "M11",
+      "prompt": "【測試題】測試案例評估資源配置時，應一併查看什麼？",
+      "type": "objective",
+      "denominator": 2,
+      "correct": 1,
+      "correct_rate": 0.5,
+      "options": [
+        {
+          "option_id": "a",
+          "text": "目標、成本與限制條件",
+          "count": 1
+        },
+        {
+          "option_id": "b",
+          "text": "只比較版面大小",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "不知道",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "M12",
+      "prompt": "【測試題】測試案例要跨部門協作，應先對齊什麼？",
+      "type": "objective",
+      "denominator": 2,
+      "correct": 1,
+      "correct_rate": 0.5,
+      "options": [
+        {
+          "option_id": "a",
+          "text": "共同目標、責任與交付",
+          "count": 1
+        },
+        {
+          "option_id": "b",
+          "text": "各自使用的檔名",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "不知道",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "A1",
+      "prompt": "【測試題】測試案例要請 AI 整理資料，交辦內容應包含什麼？",
+      "type": "objective",
+      "denominator": 2,
+      "correct": 1,
+      "correct_rate": 0.5,
+      "options": [
+        {
+          "option_id": "a",
+          "text": "輸入資料、目標與驗收條件",
+          "count": 1
+        },
+        {
+          "option_id": "b",
+          "text": "直接沿用尚待確認的設定",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "不知道",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "A2",
+      "prompt": "【測試題】你是否曾在工作中進行「交辦驗收」？",
+      "type": "self_report",
+      "denominator": 2,
+      "correct": null,
+      "correct_rate": null,
+      "options": [
+        {
+          "option_id": "yes",
+          "text": "有相關工作經驗",
+          "count": 1
+        },
+        {
+          "option_id": "no_experience",
+          "text": "無相關經驗",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "目前無法確認",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "A3",
+      "prompt": "【測試題】測試案例要重複使用已確認的方法，應整理什麼？",
+      "type": "objective",
+      "denominator": 2,
+      "correct": 1,
+      "correct_rate": 0.5,
+      "options": [
+        {
+          "option_id": "a",
+          "text": "可重複操作的步驟與範例",
+          "count": 1
+        },
+        {
+          "option_id": "b",
+          "text": "直接沿用尚待確認的設定",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "不知道",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "A4",
+      "prompt": "【測試題】你是否曾在工作中進行「方法整理」？",
+      "type": "self_report",
+      "denominator": 2,
+      "correct": null,
+      "correct_rate": null,
+      "options": [
+        {
+          "option_id": "yes",
+          "text": "有相關工作經驗",
+          "count": 1
+        },
+        {
+          "option_id": "no_experience",
+          "text": "無相關經驗",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "目前無法確認",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "A5",
+      "prompt": "【測試題】測試案例要串接工作步驟，應先確認什麼？",
+      "type": "objective",
+      "denominator": 2,
+      "correct": 1,
+      "correct_rate": 0.5,
+      "options": [
+        {
+          "option_id": "a",
+          "text": "各步驟的輸入、輸出與權限",
+          "count": 1
+        },
+        {
+          "option_id": "b",
+          "text": "直接沿用尚待確認的設定",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "不知道",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "A6",
+      "prompt": "【測試題】你是否曾在工作中進行「系統建構」？",
+      "type": "self_report",
+      "denominator": 2,
+      "correct": null,
+      "correct_rate": null,
+      "options": [
+        {
+          "option_id": "yes",
+          "text": "有相關工作經驗",
+          "count": 1
+        },
+        {
+          "option_id": "no_experience",
+          "text": "無相關經驗",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "目前無法確認",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "A7",
+      "prompt": "【測試題】測試案例要讓工作流程持續執行，應安排什麼？",
+      "type": "objective",
+      "denominator": 2,
+      "correct": 1,
+      "correct_rate": 0.5,
+      "options": [
+        {
+          "option_id": "a",
+          "text": "執行環境、監看與人工處理方式",
+          "count": 1
+        },
+        {
+          "option_id": "b",
+          "text": "直接沿用尚待確認的設定",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "不知道",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "question_id": "A8",
+      "prompt": "【測試題】你是否曾在工作中進行「實際部署」？",
+      "type": "self_report",
+      "denominator": 2,
+      "correct": null,
+      "correct_rate": null,
+      "options": [
+        {
+          "option_id": "yes",
+          "text": "有相關工作經驗",
+          "count": 1
+        },
+        {
+          "option_id": "no_experience",
+          "text": "無相關經驗",
+          "count": 0
+        },
+        {
+          "option_id": "unknown",
+          "text": "目前無法確認",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

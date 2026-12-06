@@ -1,0 +1,10 @@
+{
+  "origin": "http://127.0.0.1:4173",
+  "home": 200,
+  "quiz": 200,
+  "questions": 23,
+  "unauthorized": 401,
+  "total": 2,
+  "located": 1,
+  "unpositioned": 1
+}

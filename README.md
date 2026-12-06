@@ -1,0 +1,69 @@
+# 2027 行銷人戰力測驗
+
+本機 MVP，載入開發測試題庫與測試評分條件，正式內容與發布等待作者確認
+
+## 本機啟動
+
+環境：Node.js 22.22.3 與 npm 10.9.8，套件版本由 package-lock.json 鎖定
+
+```sh
+npm ci
+npm run setup:local
+npm run dev
+```
+
+測驗首頁：<http://127.0.0.1:5173/>
+
+研究後台：<http://127.0.0.1:5173/admin>
+
+`setup:local` 會建立本機專用隨機管理金鑰於 `.dev.vars`，並套用本機 D1 migrations。管理金鑰貼入後台表單後，僅保留在當次頁面記憶體。重新整理後重新授權
+
+本機 D1 資料位於 `.wrangler/state/v3/d1`；測試採獨立暫存 D1，與開發預覽資料各自保存
+
+```sh
+npm test
+npm run build
+npm run preview
+```
+
+建置預覽：<http://127.0.0.1:4173/>
+
+## 規格與設定
+
+唯一驗收規格：[Spec 快照](docs/sources/SPEC.md)，原始 [Google Docs Spec](https://docs.google.com/document/d/1rekDHuLOOWmal6gPW2BFxFZq7UminJmVbE4ufFSp7AM/edit)
+
+產品目的與流程：[PRD 快照](docs/sources/PRD.md)，原始 [Google Docs PRD](https://docs.google.com/document/d/12XjlntGG7W08KD8nGsZXGlGeUS7K9qFDRLwqIzF3kK0/edit)
+
+開發測試資料：[fixtures/development.ts](fixtures/development.ts)，包含 12M、8A、職務／年資／產業三題背景、穩定題目與選項識別碼、雙軸逐級必要條件與結果文案
+
+產生測試 SQL：`npm run fixtures:sql`，首次套用前可由 fixtures 重新產生 `0002_development_fixtures.sql`。已有完成紀錄的版本保留原值，後續題庫與規則採新版本及新的 migration
+
+可配置的條件為客觀題最低答對數 `min_correct` 與經驗自評允許選項 `answer_in`，各級逐項累積。兩軸各自設定可用作答證據數；前級缺口會停止該軸後續級別判定。`unknown` 為有效答案，證據數依私有選項的 `evidence` 設定計算
+
+## 介面與資料
+
+| 介面 | 用途 |
+| --- | --- |
+| GET /api/quiz | 目前可作答題庫，回傳明確允許的公開欄位 |
+| POST /api/submissions | 驗證完整作答、伺服器評分、原子式保存及冪等重試 |
+| GET /api/admin/versions | 金鑰授權後列出版本 |
+| GET /api/admin/statistics?version=… | 按原始答案與該版本規則重算統計 |
+| GET /api/admin/export.csv?version=… | 匯出同版本匿名原始作答 |
+
+管理 API 採 `Authorization: Bearer <ADMIN_TOKEN>`，所有 API 回應使用 `Cache-Control: no-store`
+
+D1 保存 quiz_version、question、submission、answer。提交識別碼由客戶端隨機產生，與裝置、IP 及個資各自獨立；內部 payload_hash 由版本、匿名提交識別碼與答案計算，專供冪等一致性檢查。紀錄透過 D1 batch 在同一交易中保存，重送相同內容會回傳原結果，相同 ID 搭配不同內容則回應 409
+
+後台完成數以本版本有效完成紀錄為分母；矩陣另列可定位與矩陣外樣本數。客觀題答對率與經驗自評選項分布分別呈現。CSV 採 UTF-8 BOM、固定欄位與引號跳脫，資料包含匿名識別碼、題庫／規則版本、時間、背景、原始選項與判定結果；原始答案欄位統一使用 `answer_<question_id>`，欄名保持唯一
+
+圖卡於瀏覽器產生 1200×630 PNG，內容為雙軸定位、版本與測試告知。分享功能提供測驗首頁網址
+
+## 正式版本交接
+
+待作者核准：正式題庫、正解、背景選項、各級必要條件及門檻、結果文案、研究告知、資料保存期限
+
+正式載入時建立新題庫與規則版本，經核准後設定 `approved=true`、`development=false`、`status=published`，以新 migration 保存題庫與規則，並將 `ACTIVE_QUIZ_VERSION` 指向新版本。正式環境採 `APP_ENV=production`，開發題庫在正式環境回應準備中
+
+目前設定綁定本機占位 D1 ID，`workers_dev` 與 `preview_urls` 皆為 false。正式 Cloudflare 資源、部署與對外發布由作者另行確認
+
+技術依據：[Cloudflare Vite React SPA](https://developers.cloudflare.com/workers/vite-plugin/tutorial/)、[D1 batch 交易](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch)、[D1 prepared statements](https://developers.cloudflare.com/d1/worker-api/prepared-statements/)

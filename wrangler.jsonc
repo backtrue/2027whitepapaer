@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "marketing-readiness-2027",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-06",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": true },
+  "vars": { "APP_ENV": "development", "ACTIVE_QUIZ_VERSION": "dev-2027-v1" },
+  "d1_databases": [{ "binding": "DB", "database_name": "marketing-quiz-local", "database_id": "00000000-0000-0000-0000-000000000027", "migrations_dir": "migrations" }]
+}

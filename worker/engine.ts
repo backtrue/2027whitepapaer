@@ -1,0 +1,269 @@
+import type {
+  Answer,
+  Axis,
+  AxisResult,
+  PublicQuiz,
+  QuizResult,
+  SubmissionInput,
+} from "../shared/types";
+import type { QuizDefinition } from "./model";
+
+export class InputError extends Error {
+  constructor(
+    message: string,
+    public status = 400,
+  ) {
+    super(message);
+  }
+}
+const object = (v: unknown): v is Record<string, unknown> =>
+  !!v && typeof v === "object" && !Array.isArray(v);
+const exactKeys = (v: Record<string, unknown>, keys: string[]) =>
+  Object.keys(v).length === keys.length &&
+  keys.every((k) => Object.hasOwn(v, k));
+
+export function validateDefinition(quiz: QuizDefinition): void {
+  const ids = new Set(quiz.questions.map((q) => q.question_id));
+  const ordered = [...quiz.questions].sort(
+    (a, b) => a.display_order - b.display_order,
+  );
+  if (
+    quiz.questions.length !== 23 ||
+    ids.size !== 23 ||
+    new Set(ordered.map((q) => q.display_order)).size !== 23 ||
+    ordered
+      .slice(0, 12)
+      .some((q) => q.axis !== "M" || q.type !== "objective") ||
+    ordered
+      .slice(12, 20)
+      .some((q) => q.axis !== "A" || q.type === "background") ||
+    ordered
+      .slice(20)
+      .some((q) => q.axis !== "background" || q.type !== "background") ||
+    !["role", "experience", "industry"].every((id) =>
+      ordered.slice(20).some((q) => q.question_id === id),
+    )
+  )
+    throw new Error("題庫須依序提供 12 道 M 題、8 道 A 題及 3 道背景題");
+  for (const q of quiz.questions) {
+    if (
+      !q.prompt ||
+      q.options.length < 2 ||
+      new Set(q.options.map((o) => o.option_id)).size !== q.options.length ||
+      q.options.some((o) => !o.option_id || !o.text)
+    )
+      throw new Error(`題目選項設定需確認：${q.question_id}`);
+    if (
+      q.type === "objective"
+        ? !q.options.some((o) => o.option_id === q.correct_option_id)
+        : q.correct_option_id !== undefined
+    )
+      throw new Error(`正解設定需確認：${q.question_id}`);
+  }
+  for (const axis of ["M", "A"] as Axis[]) {
+    const rule = quiz.rules[axis];
+    if (
+      !Number.isInteger(rule.minimum_evidence) ||
+      rule.minimum_evidence < 1 ||
+      rule.minimum_evidence >
+        quiz.questions.filter((q) => q.axis === axis).length
+    )
+      throw new Error("判定證據數需確認");
+    const codes =
+      axis === "M" ? ["M0", "M1", "M2", "M3", "M4"] : ["A1", "A2", "A3", "A4"];
+    if (rule.levels.map((l) => l.code).join() !== codes.join())
+      throw new Error("級別順序需確認");
+    for (const l of rule.levels) {
+      if (!l.label || !l.description || !l.next || !l.conditions.length)
+        throw new Error("級別文案與必要條件需確認");
+      for (const c of l.conditions) {
+        if (c.kind === "min_correct") {
+          if (
+            !Number.isInteger(c.count) ||
+            c.count < 1 ||
+            c.count > c.question_ids.length ||
+            new Set(c.question_ids).size !== c.question_ids.length ||
+            c.question_ids.some(
+              (id) =>
+                !quiz.questions.some(
+                  (q) =>
+                    q.question_id === id &&
+                    q.axis === axis &&
+                    q.type === "objective",
+                ),
+            )
+          )
+            throw new Error("客觀題門檻需確認");
+        } else if (c.kind === "answer_in") {
+          const q = quiz.questions.find(
+            (q) =>
+              q.question_id === c.question_id &&
+              q.axis === axis &&
+              q.type === "self_report",
+          );
+          if (
+            !q ||
+            !c.option_ids.length ||
+            c.option_ids.some(
+              (id) => !q.options.some((o) => o.option_id === id),
+            )
+          )
+            throw new Error("自評條件需確認");
+        } else throw new Error("評分條件類型需確認");
+      }
+    }
+  }
+}
+
+export function publicQuiz(quiz: QuizDefinition): PublicQuiz {
+  return {
+    version_id: quiz.version_id,
+    rules_version: quiz.rules_version,
+    title: quiz.title,
+    development: quiz.development,
+    notice: quiz.notice,
+    questions: [...quiz.questions]
+      .sort((a, b) => a.display_order - b.display_order)
+      .map((q) => ({
+        question_id: q.question_id,
+        axis: q.axis,
+        type: q.type,
+        prompt: q.prompt,
+        competency_tag: q.competency_tag,
+        level_tag: q.level_tag,
+        display_order: q.display_order,
+        options: q.options.map((o) => ({
+          option_id: o.option_id,
+          text: o.text,
+        })),
+      })),
+  };
+}
+
+export function validateInput(
+  value: unknown,
+  quiz: QuizDefinition,
+): SubmissionInput {
+  if (
+    !object(value) ||
+    !exactKeys(value, ["submission_id", "version_id", "answers"]) ||
+    typeof value.submission_id !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      value.submission_id,
+    ) ||
+    value.version_id !== quiz.version_id ||
+    !Array.isArray(value.answers)
+  )
+    throw new InputError("請使用目前題庫與有效的匿名提交識別碼");
+  const answers: Answer[] = [];
+  const seen = new Set<string>();
+  for (const a of value.answers) {
+    if (
+      !object(a) ||
+      !exactKeys(a, ["question_id", "option_id"]) ||
+      typeof a.question_id !== "string" ||
+      typeof a.option_id !== "string"
+    )
+      throw new InputError("請確認答案格式");
+    const q = quiz.questions.find((q) => q.question_id === a.question_id);
+    if (
+      !q ||
+      seen.has(q.question_id) ||
+      !q.options.some((o) => o.option_id === a.option_id)
+    )
+      throw new InputError("請確認題目與選項，每題提供一個答案");
+    seen.add(q.question_id);
+    answers.push({ question_id: a.question_id, option_id: a.option_id });
+  }
+  if (answers.length !== quiz.questions.length)
+    throw new InputError("請完成全部 23 題後提交");
+  return {
+    submission_id: value.submission_id,
+    version_id: quiz.version_id,
+    answers: answers.sort((a, b) => a.question_id.localeCompare(b.question_id)),
+  };
+}
+
+export function scoreQuiz(quiz: QuizDefinition, answers: Answer[]): QuizResult {
+  const selected = new Map(answers.map((a) => [a.question_id, a.option_id]));
+  const axisScore = (axis: Axis): AxisResult => {
+    const qs = quiz.questions.filter((q) => q.axis === axis);
+    const objective = qs.filter((q) => q.type === "objective");
+    const self = qs.filter((q) => q.type === "self_report");
+    const evidence = qs.filter((q) =>
+      q.options.some(
+        (o) =>
+          o.option_id === selected.get(q.question_id) && o.evidence !== false,
+      ),
+    ).length;
+    const summary = {
+      objective: {
+        correct: objective.filter(
+          (q) => selected.get(q.question_id) === q.correct_option_id,
+        ).length,
+        total: objective.length,
+      },
+      self_report: {
+        answered: self.filter((q) =>
+          q.options.some(
+            (o) =>
+              o.option_id === selected.get(q.question_id) &&
+              o.evidence !== false,
+          ),
+        ).length,
+        total: self.length,
+      },
+    };
+    if (evidence < quiz.rules[axis].minimum_evidence)
+      return {
+        ...summary,
+        status: "undetermined",
+        level: null,
+        label: "未能判定",
+        description: "本次可用作答證據尚待補充",
+        next: "可依實際情況重新作答，補充情境判斷或工作經驗",
+      };
+    let achieved = null;
+    for (const level of quiz.rules[axis].levels) {
+      const passed = level.conditions.every((c) =>
+        c.kind === "min_correct"
+          ? c.question_ids.filter(
+              (id) =>
+                selected.get(id) ===
+                quiz.questions.find((q) => q.question_id === id)
+                  ?.correct_option_id,
+            ).length >= c.count
+          : c.option_ids.includes(selected.get(c.question_id) ?? ""),
+      );
+      if (!passed) break;
+      achieved = level;
+    }
+    if (!achieved)
+      return {
+        ...summary,
+        status: "below_minimum",
+        level: null,
+        label: "未達測試起點",
+        description: "本次作答尚待符合測試版本的起點條件",
+        next: "可先回顧起點階段的情境判斷與工作經驗",
+      };
+    return {
+      ...summary,
+      status: "qualified",
+      level: achieved.code,
+      label: achieved.label,
+      description: achieved.description,
+      next: achieved.next,
+    };
+  };
+  const M = axisScore("M"),
+    A = axisScore("A");
+  return {
+    version_id: quiz.version_id,
+    rules_version: quiz.rules_version,
+    development: quiz.development,
+    M,
+    A,
+    position: M.level && A.level ? { M: M.level, A: A.level } : null,
+  };
+}
