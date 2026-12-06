@@ -1,0 +1,18 @@
+{
+  "version": "dev-2027-v3",
+  "rules_version": "dev-rules-v3",
+  "development": true,
+  "questions": 23,
+  "public_objective_option_count": 5,
+  "browser_all_first": {
+    "M_correct": 3,
+    "M_total": 12,
+    "A_correct": 1,
+    "A_total": 4,
+    "M_status": "below_minimum",
+    "A_status": "below_minimum",
+    "selected_matrix_cells": 0
+  },
+  "saved_submissions": 1,
+  "unpositioned": 1
+}

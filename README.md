@@ -34,9 +34,11 @@ npm run preview
 
 產品目的與流程：[PRD 快照](docs/sources/PRD.md)，原始 [Google Docs PRD](https://docs.google.com/document/d/12XjlntGG7W08KD8nGsZXGlGeUS7K9qFDRLwqIzF3kK0/edit)
 
-開發測試資料：[fixtures/development.ts](fixtures/development.ts)，包含 12M、8A、職務／年資／產業三題背景、穩定題目與選項識別碼、雙軸逐級必要條件與結果文案
+目前開發測試資料：[fixtures/development-v3.ts](fixtures/development-v3.ts)，包含 12M、8A、職務／年資／產業三題背景。16 道客觀題各有四個實質選項與「不知道」，正解於 A～D 各 4 題；4 道經驗自評依具體工作行為填答
 
-產生測試 SQL：`npm run fixtures:sql`，首次套用前可由 fixtures 重新產生 `0002_development_fixtures.sql`。已有完成紀錄的版本保留原值，後續題庫與規則採新版本及新的 migration
+原始版本保存在 [fixtures/development.ts](fixtures/development.ts)，v3 沿用其開發測試分級條件，正式職能標準與門檻待作者確認
+
+產生測試 SQL：`npm run fixtures:sql`，由 fixtures 分別產生 `0002_development_fixtures.sql` 與 `0003_development_scenarios.sql`。`npm run db:migrate` 會依序套用目前本機尚待套用的版本；已有完成紀錄的版本保留原值，後續題庫與規則採新版本及新的 migration
 
 可配置的條件為客觀題最低答對數 `min_correct` 與經驗自評允許選項 `answer_in`，各級逐項累積。兩軸各自設定可用作答證據數；前級缺口會停止該軸後續級別判定。`unknown` 為有效答案，證據數依私有選項的 `evidence` 設定計算
 
