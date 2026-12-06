@@ -8,9 +8,8 @@ import {
   RoleMissing,
   RolePortrait,
   ResultRoleLink,
-  rolePortraitRegion,
-  roleAtlasSize,
 } from "../src/RolePages";
+import { rolePortraitRegion, roleAtlasSize } from "../src/role-portrait";
 import {
   getRole,
   getResultRole,

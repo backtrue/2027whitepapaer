@@ -26,7 +26,7 @@ import {
   RoleDetail,
   RoleIndex,
   RoleMissing,
-  ResultRoleLink,
+  ResultRoleSummary,
 } from "./RolePages";
 import { resolveRoleRoute } from "./roles";
 
@@ -572,10 +572,8 @@ function Result({
         <div className="test-notice">
           開發測試版｜題目與門檻供功能驗收，正式內容待作者確認
         </div>
-        <div>
-          <ResultRoleLink result={result} />
-        </div>
       </section>
+      <ResultRoleSummary result={result} />
       <div className="result-axes">
         {(["M", "A"] as const).map((axis) => (
           <article

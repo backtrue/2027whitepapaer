@@ -1,6 +1,10 @@
 import { useEffect, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, ChevronRight, Layers3 } from "lucide-react";
-import atlas from "../design/roles-v1/role-atlas-v1.png";
+import {
+  roleAtlasUrl,
+  roleAtlasSize,
+  rolePortraitRegion,
+} from "./role-portrait";
 import type { QuizResult } from "../shared/types";
 import {
   marketingStages,
@@ -10,24 +14,6 @@ import {
   type MarketingRole,
   type SkillStage,
 } from "./roles";
-
-export const roleAtlasSize = { width: 1122, height: 1402 };
-export function rolePortraitRegion(role: MarketingRole) {
-  const columns = [
-    { x: 8, width: 273 },
-    { x: 291, width: 263 },
-    { x: 564, width: 268 },
-    { x: 842, width: 272 },
-  ];
-  const rows = [
-    { y: 8, height: 269 },
-    { y: 286, height: 278 },
-    { y: 573, height: 252 },
-    { y: 835, height: 253 },
-    { y: 1099, height: 294 },
-  ];
-  return { ...columns[role.column], ...rows[role.row] };
-}
 
 export function RolePortrait({
   role,
@@ -48,7 +34,7 @@ export function RolePortrait({
         className="role-portrait-art"
         aria-hidden="true"
         style={{
-          backgroundImage: `url(${atlas})`,
+          backgroundImage: `url(${roleAtlasUrl})`,
           backgroundSize: `${(roleAtlasSize.width / region.width) * 100}% ${(roleAtlasSize.height / region.height) * 100}%`,
           backgroundPosition: `${(region.x / (roleAtlasSize.width - region.width)) * 100}% ${(region.y / (roleAtlasSize.height - region.height)) * 100}%`,
           width: `${(region.width / edge) * 100}%`,
@@ -141,6 +127,25 @@ export function ResultRoleLink({ result }: { result: QuizResult }) {
       認識你的測試角色：{role.name}
       <ArrowRight size={17} aria-hidden="true" />
     </a>
+  ) : null;
+}
+export function ResultRoleSummary({ result }: { result: QuizResult }) {
+  const role = getResultRole(result);
+  return role ? (
+    <section
+      className="result-character"
+      aria-labelledby="result-character-name"
+    >
+      <div className="result-character-copy">
+        <p>這次的測試角色</p>
+        <h2 id="result-character-name">{role.name}</h2>
+        <p className="result-character-code">
+          {role.M} × {role.A}
+        </p>
+        <ResultRoleLink result={result} />
+      </div>
+      <RolePortrait role={role} />
+    </section>
   ) : null;
 }
 function SkillList({

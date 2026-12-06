@@ -378,6 +378,35 @@
   font-size: 14px;
   margin-bottom: 25px;
 }
+.result-character {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: center;
+  gap: 32px;
+  margin-bottom: 32px;
+  padding: 28px 36px;
+  border: 1px solid #d7e5df;
+  border-radius: 16px;
+  background: #fff;
+}
+.result-character-copy > p:first-child {
+  color: #52626a;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.result-character h2 {
+  color: #273849;
+  font-size: 38px;
+  line-height: 1.4;
+}
+.result-character-code {
+  color: #52626a;
+  font-size: 19px;
+  margin-top: 10px;
+}
+.result-character .role-portrait {
+  border-radius: 12px;
+}
 .result-role-link {
   display: inline-flex;
   gap: 9px;
@@ -633,6 +662,18 @@
     font-size: 12px;
     max-width: 100%;
     text-align: left;
+  }
+  .result-character {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px;
+  }
+  .result-character h2 {
+    font-size: 29px;
+  }
+  .result-character .role-portrait {
+    max-width: 300px;
+    justify-self: center;
   }
 }
 @media (max-width: 360px) {
