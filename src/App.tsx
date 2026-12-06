@@ -22,6 +22,13 @@ import type {
 } from "../shared/types";
 import { Brand, CompassArt, Matrix } from "./components";
 import { createShareCard, downloadBlob } from "./share";
+import {
+  RoleDetail,
+  RoleIndex,
+  RoleMissing,
+  ResultRoleLink,
+} from "./RolePages";
+import { resolveRoleRoute } from "./roles";
 
 const DRAFT_KEY = "marketing-quiz-draft",
   RESULT_KEY = "marketing-quiz-result";
@@ -70,17 +77,19 @@ export function App() {
   const [receipt, setReceipt] = useState<Receipt | null>(() =>
     readSession(RESULT_KEY),
   );
+  const roleRoute = resolveRoleRoute(path);
+  const needsQuiz = path !== "/admin" && roleRoute === null;
   useEffect(() => {
     const onPop = () => setPath(location.pathname);
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
   useEffect(() => {
-    if (path !== "/admin")
+    if (needsQuiz)
       requestJson<PublicQuiz>("/api/quiz")
         .then(setQuiz)
         .catch((e) => setError(e.message));
-  }, [path === "/admin"]);
+  }, [needsQuiz]);
   const navigate = (to: string) => {
     history.pushState(null, "", to);
     setPath(to);
@@ -106,6 +115,9 @@ export function App() {
       <header className="site-header">
         <Brand />
         <nav aria-label="主要導覽">
+          <a href="/roles" className="role-nav">
+            角色圖鑑
+          </a>
           {path === "/" ? (
             <>
               <a href="#about">測驗內容</a>
@@ -120,7 +132,15 @@ export function App() {
           </span>
         </nav>
       </header>
-      {path === "/admin" ? (
+      {roleRoute ? (
+        roleRoute.kind === "index" ? (
+          <RoleIndex />
+        ) : roleRoute.kind === "detail" ? (
+          <RoleDetail role={roleRoute.role} />
+        ) : (
+          <RoleMissing />
+        )
+      ) : path === "/admin" ? (
         <Admin />
       ) : path === "/quiz" ? (
         quiz ? (
@@ -136,6 +156,9 @@ export function App() {
       <footer className="site-footer">
         <span>2027 行銷人才職能研究</span>
         <span>開發測試資料，正式內容待確認</span>
+        <a href="/roles" className="footer-role-link">
+          角色圖鑑
+        </a>
         <a href="/admin">研究後台</a>
       </footer>
     </>
@@ -548,6 +571,9 @@ function Result({
         <p className="result-intro">兩個面向各自累積，接著找出下一步</p>
         <div className="test-notice">
           開發測試版｜題目與門檻供功能驗收，正式內容待作者確認
+        </div>
+        <div>
+          <ResultRoleLink result={result} />
         </div>
       </section>
       <div className="result-axes">

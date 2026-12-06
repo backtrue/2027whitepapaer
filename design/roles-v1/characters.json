@@ -1,0 +1,212 @@
+{
+  "title": "行銷角色圖鑑",
+  "version": "concept-v1",
+  "status": "視覺設計草案",
+  "layout": {
+    "columns": 4,
+    "rows": 5,
+    "order": "由上到下 M0–M4，由左到右 A1–A4"
+  },
+  "characters": [
+    {
+      "code": "M0A1",
+      "M": "M0",
+      "A": "A1",
+      "name": "任務實作家",
+      "family": "任務實作",
+      "accent": "#6B9C83",
+      "prop_and_pose": "手拿拆解好的待辦卡與鉛筆，側身核對工作清單",
+      "axis_label": "一般使用"
+    },
+    {
+      "code": "M0A2",
+      "M": "M0",
+      "A": "A2",
+      "name": "效率快手",
+      "family": "任務實作",
+      "accent": "#6B9C83",
+      "prop_and_pose": "腕上計時器，一手平板範本、一手完成卡，俐落前傾",
+      "axis_label": "進階使用"
+    },
+    {
+      "code": "M0A3",
+      "M": "M0",
+      "A": "A3",
+      "name": "流程工匠",
+      "family": "任務實作",
+      "accent": "#6B9C83",
+      "prop_and_pose": "工作台上把三塊任務模組連接成一條流程，戴短圍裙",
+      "axis_label": "系統建構"
+    },
+    {
+      "code": "M0A4",
+      "M": "M0",
+      "A": "A4",
+      "name": "任務調度師",
+      "family": "任務實作",
+      "accent": "#6B9C83",
+      "prop_and_pose": "操作小型任務派送台，四張工作卡沿著亮起的軌道前進",
+      "axis_label": "工作部署"
+    },
+    {
+      "code": "M1A1",
+      "M": "M1",
+      "A": "A1",
+      "name": "成效探索者",
+      "family": "成效投放",
+      "accent": "#4B8EA3",
+      "prop_and_pose": "手持放大鏡，觀察直立廣告畫框上的小型漏斗圖",
+      "axis_label": "一般使用"
+    },
+    {
+      "code": "M1A2",
+      "M": "M1",
+      "A": "A2",
+      "name": "投放整合師",
+      "family": "成效投放",
+      "accent": "#4B8EA3",
+      "prop_and_pose": "把素材卡、受眾卡與成效表整齊疊入同一本工作夾",
+      "axis_label": "進階使用"
+    },
+    {
+      "code": "M1A3",
+      "M": "M1",
+      "A": "A3",
+      "name": "投放架構師",
+      "family": "成效投放",
+      "accent": "#4B8EA3",
+      "prop_and_pose": "把數個廣告看板與資料模組拼成橋狀投放架構",
+      "axis_label": "系統建構"
+    },
+    {
+      "code": "M1A4",
+      "M": "M1",
+      "A": "A4",
+      "name": "系統操盤手",
+      "family": "成效投放",
+      "accent": "#4B8EA3",
+      "prop_and_pose": "站在小型控制台前調度相連的廣告看板與循環資料軌道",
+      "axis_label": "工作部署"
+    },
+    {
+      "code": "M2A1",
+      "M": "M2",
+      "A": "A1",
+      "name": "創意策士",
+      "family": "創意企劃",
+      "accent": "#D9AA4B",
+      "prop_and_pose": "手拿打開的企劃本，正把一張點子卡放上故事板",
+      "axis_label": "一般使用"
+    },
+    {
+      "code": "M2A2",
+      "M": "M2",
+      "A": "A2",
+      "name": "企劃整合師",
+      "family": "創意企劃",
+      "accent": "#D9AA4B",
+      "prop_and_pose": "雙手把目標、訊息與內容卡片組成同一份整齊企劃圖",
+      "axis_label": "進階使用"
+    },
+    {
+      "code": "M2A3",
+      "M": "M2",
+      "A": "A3",
+      "name": "創意建築師",
+      "family": "創意企劃",
+      "accent": "#D9AA4B",
+      "prop_and_pose": "一手藍圖、一手模型工具，搭建由創意方塊組成的工作流程橋",
+      "axis_label": "系統建構"
+    },
+    {
+      "code": "M2A4",
+      "M": "M2",
+      "A": "A4",
+      "name": "創意調度官",
+      "family": "創意企劃",
+      "accent": "#D9AA4B",
+      "prop_and_pose": "以小型企劃指揮台把多色內容模組送往不同媒體畫框",
+      "axis_label": "工作部署"
+    },
+    {
+      "code": "M3A1",
+      "M": "M3",
+      "A": "A1",
+      "name": "團隊領航員",
+      "family": "團隊協作",
+      "accent": "#9483B4",
+      "prop_and_pose": "攤開團隊路線圖，用一支指向筆對齊彩色任務位置",
+      "axis_label": "一般使用"
+    },
+    {
+      "code": "M3A2",
+      "M": "M3",
+      "A": "A2",
+      "name": "協作指揮官",
+      "family": "團隊協作",
+      "accent": "#9483B4",
+      "prop_and_pose": "站在半圓協作桌旁，整理四組以色塊代表的分工卡",
+      "axis_label": "進階使用"
+    },
+    {
+      "code": "M3A3",
+      "M": "M3",
+      "A": "A3",
+      "name": "營運架構師",
+      "family": "團隊協作",
+      "accent": "#9483B4",
+      "prop_and_pose": "手持流程藍圖，在模組工作站上串接跨部門工作軌道",
+      "axis_label": "系統建構"
+    },
+    {
+      "code": "M3A4",
+      "M": "M3",
+      "A": "A4",
+      "name": "系統指揮官",
+      "family": "團隊協作",
+      "accent": "#9483B4",
+      "prop_and_pose": "雙手操作有告警燈、流程節點與維護面板的營運控制台",
+      "axis_label": "工作部署"
+    },
+    {
+      "code": "M4A1",
+      "M": "M4",
+      "A": "A1",
+      "name": "策略領航者",
+      "family": "策略布局",
+      "accent": "#365E64",
+      "prop_and_pose": "手持折疊策略地圖與小型望遠鏡，視線朝向遠方的路線標誌",
+      "axis_label": "一般使用"
+    },
+    {
+      "code": "M4A2",
+      "M": "M4",
+      "A": "A2",
+      "name": "成長佈局者",
+      "family": "策略布局",
+      "accent": "#365E64",
+      "prop_and_pose": "在五塊資源地圖上配置積木與成長階梯，手勢俐落沉著",
+      "axis_label": "進階使用"
+    },
+    {
+      "code": "M4A3",
+      "M": "M4",
+      "A": "A3",
+      "name": "策略建築師",
+      "family": "策略布局",
+      "accent": "#365E64",
+      "prop_and_pose": "展開大型策略藍圖，身旁是一座由不同工作模組組成的微型城市",
+      "axis_label": "系統建構"
+    },
+    {
+      "code": "M4A4",
+      "M": "M4",
+      "A": "A4",
+      "name": "全局指揮官",
+      "family": "策略布局",
+      "accent": "#365E64",
+      "prop_and_pose": "站在開放式全局協作台前，串接行銷、資料、工作流程與部署節點",
+      "axis_label": "工作部署"
+    }
+  ]
+}

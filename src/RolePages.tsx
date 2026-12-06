@@ -1,0 +1,297 @@
+import { useEffect, type CSSProperties } from "react";
+import { ArrowLeft, ArrowRight, ChevronRight, Layers3 } from "lucide-react";
+import atlas from "../design/roles-v1/role-atlas-v1.png";
+import type { QuizResult } from "../shared/types";
+import {
+  marketingStages,
+  roles,
+  rolePath,
+  getResultRole,
+  type MarketingRole,
+  type SkillStage,
+} from "./roles";
+
+export const roleAtlasSize = { width: 1122, height: 1402 };
+export function rolePortraitRegion(role: MarketingRole) {
+  const columns = [
+    { x: 8, width: 273 },
+    { x: 291, width: 263 },
+    { x: 564, width: 268 },
+    { x: 842, width: 272 },
+  ];
+  const rows = [
+    { y: 8, height: 269 },
+    { y: 286, height: 278 },
+    { y: 573, height: 252 },
+    { y: 835, height: 253 },
+    { y: 1099, height: 294 },
+  ];
+  return { ...columns[role.column], ...rows[role.row] };
+}
+
+export function RolePortrait({
+  role,
+  large = false,
+}: {
+  role: MarketingRole;
+  large?: boolean;
+}) {
+  const region = rolePortraitRegion(role),
+    edge = Math.max(region.width, region.height);
+  return (
+    <div
+      className={`role-portrait${large ? " role-portrait-large" : ""}`}
+      role="img"
+      aria-label={`${role.name}角色插畫`}
+    >
+      <span
+        className="role-portrait-art"
+        aria-hidden="true"
+        style={{
+          backgroundImage: `url(${atlas})`,
+          backgroundSize: `${(roleAtlasSize.width / region.width) * 100}% ${(roleAtlasSize.height / region.height) * 100}%`,
+          backgroundPosition: `${(region.x / (roleAtlasSize.width - region.width)) * 100}% ${(region.y / (roleAtlasSize.height - region.height)) * 100}%`,
+          width: `${(region.width / edge) * 100}%`,
+          height: `${(region.height / edge) * 100}%`,
+        }}
+      />
+    </div>
+  );
+}
+export function RoleCard({ role }: { role: MarketingRole }) {
+  return (
+    <a
+      className="role-card"
+      href={rolePath(role)}
+      aria-label={`${role.name}，${role.M} × ${role.A}，查看角色與技能`}
+    >
+      <RolePortrait role={role} />
+      <div className="role-card-copy">
+        <p className="role-card-code">
+          {role.M} × {role.A}
+        </p>
+        <h3>{role.name}</h3>
+        <p className="role-card-axis">{role.aiStages.at(-1)!.label}</p>
+        <span className="role-card-link">
+          查看角色與技能
+          <ArrowRight size={16} aria-hidden="true" />
+        </span>
+      </div>
+    </a>
+  );
+}
+export function RoleIndex() {
+  useEffect(() => {
+    document.title = "行銷角色圖鑑｜2027 行銷人戰力測驗";
+  }, []);
+  return (
+    <main id="main" className="role-index">
+      <section className="role-index-heading">
+        <span className="role-heading-icon">
+          <Layers3 size={26} />
+        </span>
+        <h1>行銷角色圖鑑</h1>
+        <p>
+          20 種雙軸組合，各自有不同的工作重點
+          <br />
+          從角色形象開始，看看行銷專業與 AI 工作能力如何搭配
+        </p>
+        <div className="role-draft-note">
+          角色與技能說明為開發草案，正式職能標準及門檻待確認
+        </div>
+      </section>
+      {marketingStages.map((stage) => {
+        const group = roles.filter((role) => role.M === stage.code);
+        return (
+          <section
+            className="role-family"
+            key={stage.code}
+            aria-labelledby={`family-${stage.code}`}
+            style={{ "--role-accent": group[0].accent } as CSSProperties}
+          >
+            <div className="role-family-heading">
+              <span>{stage.code}</span>
+              <div>
+                <h2 id={`family-${stage.code}`}>{group[0].family}</h2>
+                <p>{stage.label}的四種 AI 工作組合</p>
+              </div>
+            </div>
+            <div className="role-grid">
+              {group.map((role) => (
+                <RoleCard key={role.code} role={role} />
+              ))}
+            </div>
+          </section>
+        );
+      })}
+      <div className="role-index-action">
+        <p>想看看這次的測試定位？</p>
+        <a className="primary" href="/">
+          前往測驗首頁
+          <ArrowRight size={18} />
+        </a>
+      </div>
+    </main>
+  );
+}
+export function ResultRoleLink({ result }: { result: QuizResult }) {
+  const role = getResultRole(result);
+  return role ? (
+    <a className="result-role-link" href={rolePath(role)}>
+      認識你的測試角色：{role.name}
+      <ArrowRight size={17} aria-hidden="true" />
+    </a>
+  ) : null;
+}
+function SkillList({
+  stage,
+  inherited = false,
+}: {
+  stage: SkillStage;
+  inherited?: boolean;
+}) {
+  const Heading = inherited ? "h5" : "h4";
+  return (
+    <ul className="role-skill-list">
+      {stage.skills.map((skill) => (
+        <li key={skill.title}>
+          <Heading>{skill.title}</Heading>
+          <p>{skill.detail}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+function SkillAxis({
+  axis,
+  stages,
+}: {
+  axis: "M" | "A";
+  stages: SkillStage[];
+}) {
+  const current = stages.at(-1)!,
+    previous = stages.slice(0, -1);
+  return (
+    <section
+      className={`role-skill-axis${axis === "A" ? " role-skill-ai" : ""}`}
+      aria-labelledby={`skill-${axis}`}
+    >
+      <div className="role-skill-heading">
+        <span>{axis}</span>
+        <div>
+          <h3 id={`skill-${axis}`}>
+            {axis === "M" ? "行銷專業" : "AI 工作能力"}
+          </h3>
+          <p>
+            {current.code}｜{current.label}
+          </p>
+        </div>
+      </div>
+      <SkillList stage={current} />
+      {previous.length > 0 && (
+        <details className="role-inherited">
+          <summary>
+            前階段累積的基礎技能（
+            {previous.reduce((n, stage) => n + stage.skills.length, 0)} 項）
+          </summary>
+          {previous.map((stage) => (
+            <section key={stage.code}>
+              <h4>
+                {stage.code}｜{stage.label}
+              </h4>
+              <SkillList stage={stage} inherited />
+            </section>
+          ))}
+        </details>
+      )}
+    </section>
+  );
+}
+export function RoleDetail({ role }: { role: MarketingRole }) {
+  useEffect(() => {
+    document.title = `${role.name}（${role.code}）｜行銷角色圖鑑`;
+  }, [role.code, role.name]);
+  const related = roles.filter(
+    (candidate) => candidate.M === role.M && candidate.code !== role.code,
+  );
+  return (
+    <main id="main" className="role-detail">
+      <nav className="role-breadcrumb" aria-label="角色頁導覽">
+        <a href="/roles">
+          <ArrowLeft size={15} />
+          角色圖鑑
+        </a>
+        <ChevronRight size={14} />
+        <span>{role.name}</span>
+      </nav>
+      <section
+        className="role-detail-hero"
+        style={{ "--role-accent": role.accent } as CSSProperties}
+      >
+        <div className="role-detail-copy">
+          <p className="role-family-label">{role.family}</p>
+          <p className="role-detail-code">
+            {role.M} × {role.A}
+          </p>
+          <h1>{role.name}</h1>
+          <p className="role-summary">{role.summary}</p>
+          <div className="role-draft-note">角色與技能說明草案</div>
+        </div>
+        <RolePortrait role={role} large />
+      </section>
+      <section className="role-skills-intro">
+        <h2>這個角色所需的技能</h2>
+        <p>
+          行銷專業與 AI
+          工作能力各自累積，以下分開整理目前階段的工作重點與前階段基礎
+        </p>
+        <p className="role-skill-status">
+          技能內容供開發預覽與討論，正式職能標準及分級門檻待作者確認
+        </p>
+      </section>
+      <div className="role-skill-columns">
+        <SkillAxis axis="M" stages={role.marketingStages} />
+        <SkillAxis axis="A" stages={role.aiStages} />
+      </div>
+      <section className="role-related">
+        <div className="role-related-heading">
+          <h2>同一工作範圍的其他組合</h2>
+          <a href="/roles">
+            查看完整圖鑑
+            <ArrowRight size={16} />
+          </a>
+        </div>
+        <div className="role-related-grid">
+          {related.map((candidate) => (
+            <RoleCard key={candidate.code} role={candidate} />
+          ))}
+        </div>
+      </section>
+      <div className="role-detail-actions">
+        <a className="secondary" href="/roles">
+          <ArrowLeft size={17} />
+          返回角色圖鑑
+        </a>
+        <a className="primary" href="/">
+          前往測驗首頁
+          <ArrowRight size={17} />
+        </a>
+      </div>
+    </main>
+  );
+}
+export function RoleMissing() {
+  useEffect(() => {
+    document.title = "選擇角色｜行銷角色圖鑑";
+  }, []);
+  return (
+    <main id="main" className="role-missing">
+      <h1>請從角色圖鑑選擇一個角色</h1>
+      <p>角色代碼範圍為 M0A1 至 M4A4，圖鑑提供 20 個角色的完整入口</p>
+      <a className="primary" href="/roles">
+        開啟角色圖鑑
+        <ArrowRight size={18} />
+      </a>
+    </main>
+  );
+}
