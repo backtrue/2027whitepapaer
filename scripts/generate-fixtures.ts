@@ -2,6 +2,8 @@ import { writeFileSync } from "node:fs";
 import { developmentQuiz, draftQuiz } from "../fixtures/development";
 import { developmentQuizV3 } from "../fixtures/development-v3";
 import { developmentQuizV5 } from "../fixtures/development-v5";
+import { developmentQuizV6 } from "../fixtures/development-v6";
+import { developmentQuizV51 } from "../fixtures/development-v5-1";
 import { developmentQuizV4 } from "../fixtures/development-v4";
 import type { QuizDefinition } from "../worker/model";
 import { validateDefinition } from "../worker/engine";
@@ -35,4 +37,6 @@ generate(
   "migrations/0004_development_question_clarity.sql",
 );
 generate([developmentQuizV5], "migrations/0005_whitepaper_screening.sql");
+generate([developmentQuizV51], "migrations/0006_v5_option_revision.sql");
+generate([developmentQuizV6], "migrations/0008_development_stage_scoring.sql");
 console.log("開發測試版本 SQL 已產生");

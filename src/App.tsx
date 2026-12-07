@@ -12,6 +12,8 @@ import {
   Share2,
   ShieldCheck,
   Sparkles,
+  Star,
+  X,
 } from "lucide-react";
 import type {
   PublicQuiz,
@@ -19,6 +21,7 @@ import type {
   Statistics,
   SubmissionInput,
   Distribution,
+  DifficultyRating,
 } from "../shared/types";
 import { Brand, CompassArt, Matrix } from "./components";
 import { createShareCard, downloadBlob } from "./share";
@@ -163,7 +166,7 @@ export function App() {
         receipt.result.rules_version === quiz?.rules_version ? (
         <Result receipt={receipt} restart={start} />
       ) : (
-        <Home start={start} ready={!!quiz} error={error} />
+        <Home start={start} ready={!!quiz} error={error} quiz={quiz} />
       )}
       <footer className="site-footer">
         <span>2027 行銷人才職能研究</span>
@@ -192,10 +195,12 @@ function Home({
   start,
   ready,
   error,
+  quiz,
 }: {
   start: () => void;
   ready: boolean;
   error: string;
+  quiz: PublicQuiz | null;
 }) {
   return (
     <main id="main">
@@ -233,7 +238,7 @@ function Home({
               <ShieldCheck size={16} />
               匿名作答
             </span>
-            <span>23 題</span>
+            {quiz && <span>{quiz.questions.length} 題</span>}
           </div>
           {error && (
             <p role="alert" className="error">
@@ -277,7 +282,12 @@ function Home({
             <div>
               <h3>行銷專業</h3>
               <p>透過情境題，探索管理運營、操作技能、財務知識與數據分析</p>
-              <span className="pill">12 道情境題</span>
+              <span className="pill">
+                {quiz
+                  ? quiz.questions.filter((q) => q.axis === "M").length +
+                    " 道情境題"
+                  : "正在準備題目"}
+              </span>
             </div>
           </article>
           <article className="axis-panel ai">
@@ -287,7 +297,12 @@ function Home({
               <p>
                 從交辦驗收到方法整理、系統建構與實際部署，分開記錄判斷與自評經驗
               </p>
-              <span className="pill">8 道情境與經驗題</span>
+              <span className="pill">
+                {quiz
+                  ? quiz.questions.filter((q) => q.axis === "A").length +
+                    " 道情境與經驗題"
+                  : "正在準備題目"}
+              </span>
             </div>
           </article>
         </div>
@@ -313,7 +328,7 @@ function Home({
             行銷人才職能白皮書》分析，協助理解參與者的行銷專業與 AI 工作能力分布
           </p>
           <p>
-            系統保存匿名隨機識別碼、題庫與評分版本、完成時間、職務／年資／產業、原始答案及雙軸結果。研究資料採上述欄位，姓名、Email、IP
+            系統保存匿名隨機識別碼、題庫與評分版本、完成時間、職務／年資／產業、原始答案及雙軸結果，另保存自願填寫的題目難度星數與回饋時間。研究資料採上述欄位，姓名、Email、IP
             與裝置指紋均排除於研究資料之外
           </p>
           <p>
@@ -417,7 +432,7 @@ function Quiz({
           <span>{stage}</span>
           <strong>
             {draft.index + 1}
-            <span> / 23 題</span>
+            <span> / {quiz.questions.length} 題</span>
           </strong>
         </div>
         <div
@@ -425,10 +440,12 @@ function Quiz({
           role="progressbar"
           aria-label="完成進度"
           aria-valuemin={0}
-          aria-valuemax={23}
+          aria-valuemax={quiz.questions.length}
           aria-valuenow={count}
         >
-          <span style={{ width: `${(count / 23) * 100}%` }} />
+          <span
+            style={{ width: `${(count / quiz.questions.length) * 100}%` }}
+          />
         </div>
       </div>
       <section className="question-panel">
@@ -505,7 +522,7 @@ function Quiz({
             <ArrowLeft size={18} />
             上一題
           </button>
-          {draft.index < 22 ? (
+          {draft.index < quiz.questions.length - 1 ? (
             <button
               className="primary"
               disabled={!draft.selected[q.question_id] || busy}
@@ -517,7 +534,7 @@ function Quiz({
           ) : (
             <button
               className="primary"
-              disabled={busy || count !== 23}
+              disabled={busy || count !== quiz.questions.length}
               onClick={submit}
             >
               {busy ? "正在保存結果" : error ? "重試提交" : "提交並查看結果"}
@@ -534,6 +551,144 @@ function Quiz({
     </main>
   );
 }
+function DifficultyFeedback({ receipt }: { receipt: Receipt }) {
+  const sessionKey = `marketing-quiz-difficulty-${receipt.submission_id}`;
+  const [feedback, setFeedback] = useState<
+    DifficultyRating | "dismissed" | null
+  >(() => readSession(sessionKey));
+  const [open, setOpen] = useState(() => !feedback);
+  const [rating, setRating] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = dialog.current;
+    if (open) element?.showModal();
+    else element?.close();
+    return () => element?.close();
+  }, [open]);
+  const dismiss = () => {
+    storeSession(sessionKey, "dismissed");
+    setFeedback("dismissed");
+    setOpen(false);
+  };
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!rating || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const saved = await requestJson<DifficultyRating>(
+        `/api/submissions/${encodeURIComponent(receipt.submission_id)}/difficulty`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            version_id: receipt.result.version_id,
+            completed_at: receipt.completed_at,
+            rating,
+          }),
+        },
+      );
+      storeSession(sessionKey, saved);
+      setFeedback(saved);
+      setOpen(false);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <div className="difficulty-status" role="status">
+        {feedback && feedback !== "dismissed" ? (
+          <p>難度回饋已記錄，謝謝你的 {feedback.rating} 星評分</p>
+        ) : (
+          <button className="text-button" onClick={() => setOpen(true)}>
+            回饋題目難度
+          </button>
+        )}
+      </div>
+      <dialog
+        className="difficulty-dialog"
+        ref={dialog}
+        aria-labelledby="difficulty-title"
+        aria-describedby="difficulty-description"
+        onCancel={(event) => {
+          event.preventDefault();
+          if (!busy) dismiss();
+        }}
+      >
+        <button
+          className="difficulty-close"
+          aria-label="略過難度回饋"
+          onClick={dismiss}
+          disabled={busy}
+        >
+          <X size={20} />
+        </button>
+        <h2 id="difficulty-title">這次的題目有多難？</h2>
+        <p id="difficulty-description">從簡單到困難，請給這次測驗 1～5 顆星</p>
+        <form onSubmit={submit}>
+          <fieldset disabled={busy}>
+            <legend className="sr-only">題目難度評分</legend>
+            <div className="difficulty-stars">
+              {[1, 2, 3, 4, 5].map((value) => (
+                <label key={value}>
+                  <input
+                    type="radio"
+                    name="difficulty"
+                    value={value}
+                    checked={rating === value}
+                    onChange={() => setRating(value)}
+                    aria-label={`${value} 星${value === 1 ? "，最簡單" : value === 5 ? "，最困難" : ""}`}
+                    required
+                  />
+                  <Star
+                    size={36}
+                    fill={rating >= value ? "currentColor" : "none"}
+                    aria-hidden="true"
+                  />
+                  <span>{value}</span>
+                </label>
+              ))}
+            </div>
+            <div className="difficulty-scale">
+              <span>1 星 最簡單</span>
+              <span>5 星 最困難</span>
+            </div>
+          </fieldset>
+          <p className="difficulty-selection" aria-live="polite">
+            {rating ? `已選擇 ${rating} 顆星` : "請選擇星數"}
+          </p>
+          <p className="difficulty-note">
+            自由填答，回饋會和本次匿名作答一起保存
+          </p>
+          {error && (
+            <p role="alert" className="error">
+              {error}
+            </p>
+          )}
+          <div className="difficulty-actions">
+            <button
+              type="button"
+              className="text-button"
+              onClick={dismiss}
+              disabled={busy}
+            >
+              先看結果
+            </button>
+            <button className="primary" disabled={!rating || busy}>
+              {busy ? "記錄中" : "送出評分"}
+            </button>
+          </div>
+        </form>
+      </dialog>
+    </>
+  );
+}
+
 export function Result({
   receipt,
   restart,
@@ -589,6 +744,7 @@ export function Result({
           開發測試版｜題目與門檻供功能驗收，正式內容待作者確認
         </div>
       </section>
+      <DifficultyFeedback key={receipt.submission_id} receipt={receipt} />
       <ResultRoleSummary result={result} />
       <div className="result-axes">
         {(["M", "A"] as const).map((axis) => (
@@ -603,13 +759,13 @@ export function Result({
             <h3>{result[axis].label}</h3>
             <p>{result[axis].description}</p>
             <div className="score-evidence">
-              <span>客觀情境題</span>
+              <span>{result[axis].stages ? "判級情境題" : "客觀情境題"}</span>
               <strong>
                 {result[axis].objective.correct} /{" "}
                 {result[axis].objective.total} 題答對
               </strong>
             </div>
-            {result[axis].self_report.total > 0 && (
+            {!result[axis].stages && result[axis].self_report.total > 0 && (
               <p className="self-report-note">
                 另記錄 {result[axis].self_report.total}{" "}
                 道經驗自評，自評內容由填答者提供
@@ -617,12 +773,59 @@ export function Result({
             )}
             {result[axis].advanced && (
               <p className="self-report-note">
-                其中高階情境題答對 {result[axis].advanced.correct} /{" "}
-                {result[axis].advanced.total} 題
-                {result[axis].advanced.self_report_count > 0 &&
+                {result[axis].stages
+                  ? "高階參考情境題答對 "
+                  : "其中高階情境題答對 "}
+                {result[axis].advanced.correct} / {result[axis].advanced.total}{" "}
+                題
+                {!result[axis].stages &&
+                  result[axis].advanced.self_report_count > 0 &&
                   `，另有 ${result[axis].advanced.self_report_count} 題高階經驗自評`}
                 。高階題供學習參考
               </p>
+            )}
+            {result[axis].stages && (
+              <div className="stage-results">
+                <h4>各階答題表現</h4>
+                {result[axis].stages.map((stage, index, stages) => {
+                  const priorPassed = stages
+                    .slice(0, index)
+                    .every((s) => s.passed);
+                  return (
+                    <section className="stage-result" key={stage.code}>
+                      <div className="stage-result-heading">
+                        <strong>{stage.code}</strong>
+                        <span>
+                          {stage.passed
+                            ? priorPassed
+                              ? "通過"
+                              : "本階達標，前階待補強"
+                            : "待補強"}
+                        </span>
+                      </div>
+                      <p>
+                        答對 {stage.correct}／{stage.total} 題，通過條件為{" "}
+                        {stage.required}／{stage.total} 題
+                      </p>
+                      {stage.review.length > 0 && (
+                        <details>
+                          <summary>
+                            回顧 {stage.review.length} 道待加強的情境
+                          </summary>
+                          {stage.review.map((q) => (
+                            <div className="stage-review" key={q.question_id}>
+                              <strong>
+                                第 {q.display_order} 題・{q.competency_tag}
+                              </strong>
+                              <p>{q.prompt.replace(/^【測試題】/, "")}</p>
+                            </div>
+                          ))}
+                        </details>
+                      )}
+                    </section>
+                  );
+                })}
+              </div>
             )}
             <div className="next-step">
               <strong>下一步</strong>
@@ -631,6 +834,20 @@ export function Result({
           </article>
         ))}
       </div>
+      {result.A.self_report.responses && (
+        <section className="result-experience">
+          <h2>你填寫的 AI 工作經驗</h2>
+          <p>
+            以下記錄你實際參與的工作，自評經驗獨立呈現。上方級別依各階情境題表現逐階推定
+          </p>
+          {result.A.self_report.responses.map((response) => (
+            <article key={response.question_id}>
+              <h3>{response.prompt.split("\n\n").at(-1)}</h3>
+              <p>{response.answer}</p>
+            </article>
+          ))}
+        </section>
+      )}
       <section className="result-matrix">
         <div>
           <h2>你的雙軸位置</h2>

@@ -186,6 +186,7 @@ describe("v3 migration 與實際環境設定", () => {
       );
     await migrate("migrations/0001_schema.sql");
     await migrate("migrations/0002_development_fixtures.sql");
+    await migrate("migrations/0007_difficulty_feedback.sql");
     oldInput = {
       submission_id: crypto.randomUUID(),
       version_id: "dev-2027-v1",

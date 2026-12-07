@@ -25,5 +25,14 @@ export function isArchivedScoring(version: {
 export function isAdvancedTopic(level: string) {
   return ["M3", "M4", "A3", "A4"].includes(level);
 }
+export function usesStageScoring(version: {
+  version_id: string;
+  rules_version: string;
+}) {
+  return (
+    version.version_id === "dev-2027-v6" &&
+    version.rules_version === "dev-rules-v6"
+  );
+}
 export const onlineLimitNote =
   "線上最高推定至 M2、A2，高階職能須另以實務證據確認";

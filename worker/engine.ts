@@ -11,6 +11,7 @@ import {
   matrixLevels,
   screeningLevels,
   isAdvancedTopic,
+  usesStageScoring,
 } from "../shared/screening";
 import type { QuizDefinition } from "./model";
 
@@ -30,28 +31,33 @@ const exactKeys = (v: Record<string, unknown>, keys: string[]) =>
 
 export function validateDefinition(quiz: QuizDefinition): void {
   const legacy = isArchivedScoring(quiz);
+  const stageScoring = usesStageScoring(quiz);
+  const aiEnd = stageScoring ? 22 : 20;
+  const total = aiEnd + 3;
   const ids = new Set(quiz.questions.map((q) => q.question_id));
   const ordered = [...quiz.questions].sort(
     (a, b) => a.display_order - b.display_order,
   );
   if (
-    quiz.questions.length !== 23 ||
-    ids.size !== 23 ||
-    new Set(ordered.map((q) => q.display_order)).size !== 23 ||
+    quiz.questions.length !== total ||
+    ids.size !== total ||
+    ordered.some((q, i) => q.display_order !== i + 1) ||
     ordered
       .slice(0, 12)
       .some((q) => q.axis !== "M" || q.type !== "objective") ||
     ordered
-      .slice(12, 20)
+      .slice(12, aiEnd)
       .some((q) => q.axis !== "A" || q.type === "background") ||
     ordered
-      .slice(20)
+      .slice(aiEnd)
       .some((q) => q.axis !== "background" || q.type !== "background") ||
     !["role", "experience", "industry"].every((id) =>
-      ordered.slice(20).some((q) => q.question_id === id),
+      ordered.slice(aiEnd).some((q) => q.question_id === id),
     )
   )
-    throw new Error("題庫須依序提供 12 道 M 題、8 道 A 題及 3 道背景題");
+    throw new Error(
+      `題庫須依序提供 12 道 M 題、${aiEnd - 12} 道 A 題及 3 道背景題`,
+    );
   for (const q of quiz.questions) {
     if (
       !legacy &&
@@ -92,6 +98,11 @@ export function validateDefinition(quiz: QuizDefinition): void {
     for (const l of rule.levels) {
       if (!l.label || !l.description || !l.next || !l.conditions.length)
         throw new Error("級別文案與必要條件需確認");
+      if (
+        stageScoring &&
+        (l.conditions.length !== 1 || l.conditions[0].kind !== "min_correct")
+      )
+        throw new Error("逐階容錯版的每階使用一組客觀題條件");
       for (const c of l.conditions) {
         if (c.kind === "min_correct") {
           if (
@@ -194,7 +205,7 @@ export function validateInput(
     answers.push({ question_id: a.question_id, option_id: a.option_id });
   }
   if (answers.length !== quiz.questions.length)
-    throw new InputError("請完成全部 23 題後提交");
+    throw new InputError(`請完成全部 ${quiz.questions.length} 題後提交`);
   return {
     submission_id: value.submission_id,
     version_id: quiz.version_id,
@@ -203,10 +214,15 @@ export function validateInput(
 }
 
 export function scoreQuiz(quiz: QuizDefinition, answers: Answer[]): QuizResult {
+  const stageScoring = usesStageScoring(quiz);
   const selected = new Map(answers.map((a) => [a.question_id, a.option_id]));
   const axisScore = (axis: Axis): AxisResult => {
     const qs = quiz.questions.filter((q) => q.axis === axis);
-    const objective = qs.filter((q) => q.type === "objective");
+    const objective = qs.filter(
+      (q) =>
+        q.type === "objective" &&
+        (!stageScoring || screeningLevels[axis].includes(q.level_tag)),
+    );
     const self = qs.filter((q) => q.type === "self_report");
     const eligible = isArchivedScoring(quiz)
       ? qs
@@ -237,6 +253,16 @@ export function scoreQuiz(quiz: QuizDefinition, answers: Answer[]): QuizResult {
         total: objective.length,
       },
       self_report: {
+        ...(stageScoring && {
+          responses: self.map((q) => ({
+            question_id: q.question_id,
+            level_tag: q.level_tag,
+            prompt: q.prompt,
+            answer: q.options.find(
+              (o) => o.option_id === selected.get(q.question_id),
+            )!.text,
+          })),
+        }),
         answered: self.filter((q) =>
           q.options.some(
             (o) =>
@@ -246,6 +272,36 @@ export function scoreQuiz(quiz: QuizDefinition, answers: Answer[]): QuizResult {
         ).length,
         total: self.length,
       },
+      ...(stageScoring && {
+        stages: quiz.rules[axis].levels.map((level) => {
+          const condition = level.conditions[0];
+          if (condition.kind !== "min_correct")
+            throw new Error("逐階客觀題條件待確認");
+          const items = objective.filter((q) =>
+            condition.question_ids.includes(q.question_id),
+          );
+          const correct = items.filter(
+            (q) => selected.get(q.question_id) === q.correct_option_id,
+          ).length;
+          return {
+            code: level.code,
+            correct,
+            total: items.length,
+            required: condition.count,
+            passed: correct >= condition.count,
+            review: items
+              .filter(
+                (q) => selected.get(q.question_id) !== q.correct_option_id,
+              )
+              .map((q) => ({
+                question_id: q.question_id,
+                display_order: q.display_order,
+                competency_tag: q.competency_tag,
+                prompt: q.prompt,
+              })),
+          };
+        }),
+      }),
     };
     if (evidence < quiz.rules[axis].minimum_evidence)
       return {

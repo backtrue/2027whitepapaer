@@ -34,4 +34,6 @@ export type StoredSubmission = {
   experience: string;
   industry: string;
   result_json: string;
+  difficulty_rating?: number | null;
+  difficulty_rated_at?: string | null;
 };

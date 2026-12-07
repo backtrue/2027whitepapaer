@@ -1,0 +1,1 @@
+CREATE TABLE difficulty_feedback (submission_id TEXT PRIMARY KEY REFERENCES submission(submission_id), rating INTEGER NOT NULL CHECK(typeof(rating)='integer' AND rating BETWEEN 1 AND 5), rated_at TEXT NOT NULL);

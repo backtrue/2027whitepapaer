@@ -151,6 +151,8 @@ export function exportCsv(quiz: QuizDefinition, records: RawRecord[]): string {
     "M_level",
     "A_status",
     "A_level",
+    "difficulty_rating",
+    "difficulty_rated_at",
   ];
   const lines = records.map(({ submission: s, answers }) => {
     const result = scoreQuiz(quiz, answers),
@@ -168,6 +170,8 @@ export function exportCsv(quiz: QuizDefinition, records: RawRecord[]): string {
       result.M.level,
       result.A.status,
       result.A.level,
+      s.difficulty_rating,
+      s.difficulty_rated_at,
     ];
   });
   return (

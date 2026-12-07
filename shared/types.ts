@@ -26,6 +26,19 @@ export type SubmissionInput = {
   answers: Answer[];
 };
 export type AxisResult = {
+  stages?: {
+    code: string;
+    correct: number;
+    total: number;
+    required: number;
+    passed: boolean;
+    review: {
+      question_id: string;
+      display_order: number;
+      competency_tag: string;
+      prompt: string;
+    }[];
+  }[];
   advanced?: { correct: number; total: number; self_report_count: number };
   status: Status;
   level: string | null;
@@ -33,7 +46,16 @@ export type AxisResult = {
   description: string;
   next: string;
   objective: { correct: number; total: number };
-  self_report: { answered: number; total: number };
+  self_report: {
+    answered: number;
+    total: number;
+    responses?: {
+      question_id: string;
+      level_tag: string;
+      prompt: string;
+      answer: string;
+    }[];
+  };
 };
 export type QuizResult = {
   version_id: string;
@@ -48,6 +70,7 @@ export type Receipt = {
   completed_at: string;
   result: QuizResult;
 };
+export type DifficultyRating = { rating: number; rated_at: string };
 export type Distribution = Record<string, number>;
 export type Cohort = {
   option_id: string;

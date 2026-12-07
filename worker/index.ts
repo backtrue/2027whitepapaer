@@ -11,7 +11,7 @@ import type {
   StoredSubmission,
 } from "./model";
 import { calculateStatistics, exportCsv, type RawRecord } from "./statistics";
-import type { Answer, Receipt } from "../shared/types";
+import type { Answer, DifficultyRating, Receipt } from "../shared/types";
 
 export interface Env {
   DB: D1Database;
@@ -92,7 +92,7 @@ async function rawRecords(
   const [submissions, answers] = await db.batch([
     db
       .prepare(
-        "SELECT * FROM submission WHERE version_id=? ORDER BY completed_at,submission_id",
+        "SELECT s.*, f.rating AS difficulty_rating, f.rated_at AS difficulty_rated_at FROM submission s LEFT JOIN difficulty_feedback f ON f.submission_id=s.submission_id WHERE s.version_id=? ORDER BY s.completed_at,s.submission_id",
       )
       .bind(version),
     db
@@ -117,6 +117,48 @@ async function rawRecords(
   }));
 }
 
+async function readJson(request: Request): Promise<unknown> {
+  if (
+    request.headers.get("Origin") &&
+    request.headers.get("Origin") !== new URL(request.url).origin
+  )
+    throw new InputError("請從測驗頁面提交", 403);
+  if (
+    !(request.headers.get("Content-Type") ?? "")
+      .toLowerCase()
+      .startsWith("application/json")
+  )
+    throw new InputError("請使用 JSON 提交答案", 415);
+  // 透過串流限制實際位元組數，避免依賴客戶端的 Content-Length
+  const reader = request.body?.getReader();
+  if (!reader) throw new InputError("請提供完整答案");
+  let bytes = 0;
+  const chunks: Uint8Array[] = [];
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    bytes += value.byteLength;
+    if (bytes > 32768) {
+      await reader.cancel();
+      throw new InputError("答案資料超過可接受大小", 413);
+    }
+    chunks.push(value);
+  }
+  const buffer = new Uint8Array(bytes);
+  let offset = 0;
+  for (const c of chunks) {
+    buffer.set(c, offset);
+    offset += c.byteLength;
+  }
+  let body: unknown;
+  try {
+    body = JSON.parse(new TextDecoder().decode(buffer));
+  } catch {
+    throw new InputError("請確認 JSON 格式");
+  }
+  return body;
+}
+
 async function api(request: Request, env: Env): Promise<Response> {
   const path = new URL(request.url).pathname;
   if (path === "/api/quiz" && request.method === "GET") {
@@ -126,44 +168,7 @@ async function api(request: Request, env: Env): Promise<Response> {
     return json(publicQuiz(quiz));
   }
   if (path === "/api/submissions" && request.method === "POST") {
-    if (
-      request.headers.get("Origin") &&
-      request.headers.get("Origin") !== new URL(request.url).origin
-    )
-      throw new InputError("請從測驗頁面提交", 403);
-    if (
-      !(request.headers.get("Content-Type") ?? "")
-        .toLowerCase()
-        .startsWith("application/json")
-    )
-      throw new InputError("請使用 JSON 提交答案", 415);
-    // 透過串流限制實際位元組數，避免依賴客戶端的 Content-Length
-    const reader = request.body?.getReader();
-    if (!reader) throw new InputError("請提供完整答案");
-    let bytes = 0;
-    const chunks: Uint8Array[] = [];
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      bytes += value.byteLength;
-      if (bytes > 32768) {
-        await reader.cancel();
-        throw new InputError("答案資料超過可接受大小", 413);
-      }
-      chunks.push(value);
-    }
-    const buffer = new Uint8Array(bytes);
-    let offset = 0;
-    for (const c of chunks) {
-      buffer.set(c, offset);
-      offset += c.byteLength;
-    }
-    let body: unknown;
-    try {
-      body = JSON.parse(new TextDecoder().decode(buffer));
-    } catch {
-      throw new InputError("請確認 JSON 格式");
-    }
+    const body = await readJson(request);
     if (
       !body ||
       typeof body !== "object" ||
@@ -246,6 +251,62 @@ async function api(request: Request, env: Env): Promise<Response> {
       } satisfies Receipt,
       201,
     );
+  }
+  const difficultyPath = path.match(
+    /^\/api\/submissions\/([0-9a-f-]{36})\/difficulty$/i,
+  );
+  if (difficultyPath && request.method === "POST") {
+    const body = await readJson(request);
+    if (
+      !body ||
+      typeof body !== "object" ||
+      Array.isArray(body) ||
+      Object.keys(body).length !== 3 ||
+      !Object.hasOwn(body, "version_id") ||
+      !Object.hasOwn(body, "completed_at") ||
+      !Object.hasOwn(body, "rating")
+    )
+      throw new InputError("請提供測驗完成紀錄與難度評分");
+    const { version_id, completed_at, rating } = body as Record<
+      string,
+      unknown
+    >;
+    if (
+      typeof version_id !== "string" ||
+      typeof completed_at !== "string" ||
+      typeof rating !== "number" ||
+      !Number.isInteger(rating) ||
+      rating < 1 ||
+      rating > 5
+    )
+      throw new InputError("請選擇 1 到 5 顆星");
+    const submission = await env.DB.prepare(
+      "SELECT s.submission_id,q.development,q.approved FROM submission s JOIN quiz_version q ON q.version_id=s.version_id WHERE s.submission_id=? AND s.version_id=? AND s.completed_at=?",
+    )
+      .bind(difficultyPath[1], version_id, completed_at)
+      .first<{
+        submission_id: string;
+        development: number;
+        approved: number;
+      }>();
+    if (!submission) throw new InputError("請使用本次測驗的完成紀錄", 404);
+    if (
+      env.APP_ENV !== "development" &&
+      (submission.development || !submission.approved)
+    )
+      throw new InputError("此版本待正式確認，請回到測驗首頁", 409);
+    await env.DB.prepare(
+      "INSERT INTO difficulty_feedback (submission_id,rating,rated_at) VALUES (?,?,?) ON CONFLICT(submission_id) DO NOTHING",
+    )
+      .bind(submission.submission_id, rating, new Date().toISOString())
+      .run();
+    const saved = await env.DB.prepare(
+      "SELECT rating,rated_at FROM difficulty_feedback WHERE submission_id=?",
+    )
+      .bind(submission.submission_id)
+      .first<DifficultyRating>();
+    if (!saved) throw new Error("Difficulty feedback did not persist");
+    return json(saved);
   }
   if (path.startsWith("/api/admin/")) {
     await authorized(request, env);

@@ -50,6 +50,7 @@ beforeAll(async () => {
   for (const file of [
     "migrations/0001_schema.sql",
     "migrations/0002_development_fixtures.sql",
+    "migrations/0007_difficulty_feedback.sql",
   ])
     await db.exec(
       readFileSync(file, "utf8")

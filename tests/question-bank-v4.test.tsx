@@ -201,6 +201,7 @@ describe("v4 實際設定、migration 與資料流程", () => {
       .bind(previous.version_id)
       .all();
     await migrate("migrations/0004_development_question_clarity.sql");
+    await migrate("migrations/0007_difficulty_feedback.sql");
     await mf.setOptions(options(config.vars));
     db = (await mf.getD1Database("DB")) as unknown as D1Database;
   });

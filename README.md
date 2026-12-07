@@ -34,9 +34,11 @@ npm run preview
 
 產品目的與流程：[PRD 快照](docs/sources/PRD.md)，原始 [Google Docs PRD](https://docs.google.com/document/d/12XjlntGG7W08KD8nGsZXGlGeUS7K9qFDRLwqIzF3kK0/edit)
 
-目前開發預覽採 [v5 測試題本](fixtures/development-v5.ts)，共 12 道行銷題、8 道 AI 題及 3 道背景題。依白皮書第四章，線上逐階推定至 M2、A2。M3、M4、A3、A4 為高階參考題，保留原始作答、答對率及自評選項分布。歷版資料按當時的題庫與規則分開查詢。[白皮書正文](https://docs.google.com/document/d/1F-hvCyqXewPfDWBe7D3_Cb-QhMKh7lKnU3frE2C9fp4/edit)
+目前開發預覽採 [v6 容錯測驗版](fixtures/development-v6.ts)，共 12 道行銷題、10 道 AI 題及 3 道背景題。依白皮書第四章，線上逐階推定至 M2、A2。M3、M4、A3、A4 為高階參考題，保留原始作答、答對率及自評選項分布。歷版資料按當時的題庫與規則分開查詢。[白皮書正文](https://docs.google.com/document/d/1F-hvCyqXewPfDWBe7D3_Cb-QhMKh7lKnU3frE2C9fp4/edit)
 
-`npm run fixtures:sql` 從各版 fixture 產生測試 SQL。`npm run db:migrate` 在本機套用新版題本與評分規則，v5 使用 `0005_whitepaper_screening.sql`
+`npm run fixtures:sql` 從各版 fixture 產生測試 SQL。`npm run db:migrate` 在本機套用新版題本與評分規則，v6 使用 `0008_development_stage_scoring.sql`。歷版題本、作答與統計可依原版本查詢
+
+v6 的 M0、M1、A1、A2 各為三題取二，M2 為四題取三，逐階通過。16 道客觀題參與判級，4 道高階客觀題與 2 道自評分開保存及呈現。結果列出各階答對題數、通過門檻、前階限制與待回顧的題目。自評逐項呈現所選的實際工作經驗。完整題目與範例見 [v6 審題本](docs/QUESTIONS_V6_ANSWER_KEY.md)，本次規格見 [25 題方案](docs/ASSESSMENT_V6_SPEC.md)
 
 可配置的條件為客觀題最低答對數 `min_correct` 與經驗自評允許選項 `answer_in`，各級逐項累積。兩軸各自設定可用作答證據數；前級缺口會停止該軸後續級別判定。`unknown` 為有效答案，證據數依私有選項的 `evidence` 設定計算
 
@@ -54,6 +56,7 @@ npm run preview
 | --- | --- |
 | GET /api/quiz | 目前可作答題庫，回傳明確允許的公開欄位 |
 | POST /api/submissions | 驗證完整作答、伺服器評分、原子式保存及冪等重試 |
+| POST /api/submissions/:id/difficulty | 驗證本次完成紀錄並保存一筆 1～5 星難度回饋 |
 | GET /api/admin/versions | 金鑰授權後列出版本 |
 | GET /api/admin/statistics?version=… | 按原始答案與該版本規則重算統計 |
 | GET /api/admin/export.csv?version=… | 匯出同版本匿名原始作答 |
@@ -63,6 +66,8 @@ npm run preview
 D1 保存 quiz_version、question、submission、answer。提交識別碼由客戶端隨機產生，與裝置、IP 及個資各自獨立；內部 payload_hash 由版本、匿名提交識別碼與答案計算，專供冪等一致性檢查。紀錄透過 D1 batch 在同一交易中保存，重送相同內容會回傳原結果，相同 ID 搭配不同內容則回應 409
 
 後台完成數以本版本有效完成紀錄為分母；矩陣另列可定位與矩陣外樣本數。客觀題答對率與經驗自評選項分布分別呈現。CSV 採 UTF-8 BOM、固定欄位與引號跳脫，資料包含匿名識別碼、題庫／規則版本、時間、背景、原始選項與判定結果；原始答案欄位統一使用 `answer_<question_id>`，欄名保持唯一
+
+結果頁自動顯示難度回饋視窗，1 星最簡單、5 星最困難，可略過或由結果頁再次開啟。每次完成測驗保存第一筆有效回饋及時間，重試會回傳已保存內容。同一次瀏覽作業會記住已填寫或略過狀態。匿名 CSV 最後兩欄為 `difficulty_rating`、`difficulty_rated_at`，略過時保留空值。本機以 `0007_difficulty_feedback.sql` 建立回饋表
 
 圖卡於瀏覽器產生 1200×630 PNG，內容為雙軸定位、版本與測試告知。分享功能提供測驗首頁網址
 
