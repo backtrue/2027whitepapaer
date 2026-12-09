@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
     "build": "tsc --noEmit && vite build",
+    "build:beta": "QUIZ_BUILD_TARGET=beta npm run build",
+    "deploy:beta": "npm run build:beta && node scripts/verify-client.mjs && wrangler deploy --config dist/marketing_readiness_2027/wrangler.json",
+    "db:migrate:beta": "wrangler d1 migrations apply marketing-quiz-beta --remote --config wrangler.beta.jsonc",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

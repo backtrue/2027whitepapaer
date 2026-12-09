@@ -12,7 +12,7 @@ import {
   validateInput,
 } from "../worker/engine";
 import { isAdvancedTopic } from "../shared/screening";
-import { Result } from "../src/App";
+import { Quiz, Result } from "../src/App";
 import type { Answer, Receipt, Statistics } from "../shared/types";
 
 function answers(counts: Record<string, number> = {}): Answer[] {
@@ -38,6 +38,18 @@ function answers(counts: Record<string, number> = {}): Answer[] {
   });
 }
 const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8"));
+it("開始作答前呈現匿名測試資料、用途與保存方式", () => {
+  const html = renderToStaticMarkup(
+    <Quiz quiz={publicQuiz(quiz)} finish={() => {}} />,
+  );
+  expect(html).toContain("匿名測試資料告知");
+  expect(html).toContain("職務、年資、產業、25 題作答與測驗結果");
+  expect(html).toContain("姓名、Email、IP 與裝置指紋均在研究資料保存範圍之外");
+  expect(html).toContain(
+    "測試資料保存至管理者確認結束測試，之後由管理者決定刪除安排",
+  );
+  expect(html).toContain("網站託管與資料庫由 Cloudflare 提供");
+});
 const token = "isolated-stage-scoring-test-authorization-value";
 let mf: Miniflare;
 let oldPayload: {
@@ -279,6 +291,15 @@ it("實際 API、D1、後台分布、CSV、難度回饋與歷史重試對齊新�
   expect(receipt.result.M.objective).toEqual({ correct: 7, total: 10 });
   expect(receipt.result.A.objective).toEqual({ correct: 4, total: 6 });
   expect(receipt.result.A.self_report.responses).toHaveLength(2);
+  const html = renderToStaticMarkup(
+    <Result receipt={receipt} restart={() => {}} />,
+  );
+  expect(html).toContain("M2 整合企劃級");
+  expect(html).toContain("A2 方法設計級");
+  expect(html).toContain("M0 基礎執行級");
+  expect(html).toContain("M1 成效投放級");
+  expect(html).toContain("A1 任務應用級");
+  expect(html).not.toMatch(/初步推定|初步判定|初步測驗/);
   expect(await (await post(payload)).json()).toEqual(receipt);
   const db = await mf.getD1Database("DB");
   expect(

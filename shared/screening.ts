@@ -35,4 +35,4 @@ export function usesStageScoring(version: {
   );
 }
 export const onlineLimitNote =
-  "線上最高推定至 M2、A2，高階職能須另以實務證據確認";
+  "本測驗評估到行銷企劃與 AI 工作方法整理，進階能力需搭配實際工作成果評估";

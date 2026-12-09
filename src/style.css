@@ -482,6 +482,24 @@ fieldset {
 .quiz-progress {
   margin-bottom: 44px;
 }
+.research-data-notice {
+  margin: 22px 0;
+  padding: 18px 20px;
+  border: 1px solid #d9e6e1;
+  border-radius: 14px;
+  background: #f4f8f5;
+}
+.research-data-notice h2 {
+  margin: 0 0 10px;
+  color: var(--green);
+  font-size: 17px;
+}
+.research-data-notice p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
 .stage-list {
   display: flex;
   gap: 20px;
@@ -1737,7 +1755,12 @@ fieldset {
   }
 }
 
-.matrix .matrix-evidence { color: #505e61; background: #f3f5f4; font-size: 0.75rem; font-weight: 400; }
+.matrix .matrix-evidence {
+  color: #505e61;
+  background: #f3f5f4;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
 
 .difficulty-dialog {
   width: min(460px, calc(100% - 32px));

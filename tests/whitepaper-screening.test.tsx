@@ -218,7 +218,10 @@ it("實際提交、圖鑑對應、後台與匯出使用同一份線上推定，�
     <Result receipt={receipt} restart={() => {}} />,
   );
   expect(html).toContain(role.name);
-  expect(html).toContain("線上最高推定至 M2、A2");
+  expect(html).toContain("本測驗評估到行銷企劃與 AI 工作方法整理");
+  expect(html).toContain("M2 整合企劃級");
+  expect(html).toContain("A2 方法設計級");
+  expect(html).not.toMatch(/初步推定|初步判定|初步測驗/);
   expect(html).toContain("其中高階情境題答對 2 / 2 題");
   expect(html.match(/class="matrix-evidence"/g)).toHaveLength(14);
   expect(await (await post(submit)).json()).toEqual(receipt);

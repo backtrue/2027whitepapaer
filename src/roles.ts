@@ -20,7 +20,7 @@ export type MarketingRole = {
 export const marketingStages: SkillStage[] = [
   {
     code: "M0",
-    label: "基礎工作者",
+    label: "基礎執行級",
     skills: [
       {
         title: "確認任務與交付",
@@ -42,7 +42,7 @@ export const marketingStages: SkillStage[] = [
   },
   {
     code: "M1",
-    label: "投手",
+    label: "成效投放級",
     skills: [
       {
         title: "管理投放節奏",
@@ -64,7 +64,7 @@ export const marketingStages: SkillStage[] = [
   },
   {
     code: "M2",
-    label: "企劃",
+    label: "整合企劃級",
     skills: [
       {
         title: "形成完整企劃",
@@ -86,7 +86,7 @@ export const marketingStages: SkillStage[] = [
   },
   {
     code: "M3",
-    label: "行銷經理",
+    label: "團隊管理級",
     skills: [
       {
         title: "安排團隊與協作",
@@ -109,7 +109,7 @@ export const marketingStages: SkillStage[] = [
   },
   {
     code: "M4",
-    label: "行銷總監",
+    label: "策略決策級",
     skills: [
       {
         title: "設定行銷方向",
@@ -136,7 +136,7 @@ export const marketingStages: SkillStage[] = [
 export const aiStages: SkillStage[] = [
   {
     code: "A1",
-    label: "一般使用者",
+    label: "任務應用級",
     skills: [
       {
         title: "交辦清楚的 AI 任務",
@@ -154,7 +154,7 @@ export const aiStages: SkillStage[] = [
   },
   {
     code: "A2",
-    label: "進階使用者",
+    label: "方法設計級",
     skills: [
       {
         title: "把有效做法整理成方法",
@@ -175,7 +175,7 @@ export const aiStages: SkillStage[] = [
   },
   {
     code: "A3",
-    label: "AI 工作系統建構者",
+    label: "系統建構級",
     skills: [
       {
         title: "串接工作步驟",
@@ -196,7 +196,7 @@ export const aiStages: SkillStage[] = [
   },
   {
     code: "A4",
-    label: "AI 工作部署者",
+    label: "部署維運級",
     skills: [
       {
         title: "部署實際工作流程",
@@ -215,6 +215,13 @@ export const aiStages: SkillStage[] = [
     ],
   },
 ];
+
+export function levelTitle(code: string): string {
+  const stage =
+    marketingStages.find((stage) => stage.code === code) ??
+    aiStages.find((stage) => stage.code === code);
+  return stage ? `${code} ${stage.label}` : code;
+}
 
 const summaries: Record<string, string> = {
   M0A1: "將交辦事項整理清楚，運用 AI 協助處理資料與文字，依清單檢查後完成交付",

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createShareCard } from "../src/share";
 import { ResultRoleSummary } from "../src/RolePages";
-import { roles } from "../src/roles";
+import { levelTitle, roles } from "../src/roles";
 import { roleAtlasUrl, rolePortraitRegion } from "../src/role-portrait";
 import { scoreQuiz } from "../worker/engine";
 import { developmentQuiz } from "../fixtures/development";
@@ -77,8 +77,15 @@ describe("結果頁與分享圖卡的角色一致性", () => {
       "image/png",
     );
     expect(texts()).toContain(role.name);
-    expect(texts()).toContain(`${role.M} 測試定位`);
-    expect(texts()).toContain(`${role.A} 測試定位`);
+    expect(texts()).toContain("行銷專業");
+    expect(texts()).toContain("AI 工作能力");
+    expect(texts()).not.toContain("A AI 工作能力");
+    expect(texts()).not.toContain("M 行銷專業");
+    expect(texts()).toContain(
+      `${role.M} ${role.marketingStages.at(-1)!.label}`,
+    );
+    expect(texts()).toContain(`${role.A} ${role.aiStages.at(-1)!.label}`);
+    expect(texts().join(" ")).not.toMatch(/初步|推定|判定/);
     expect(images[0].url).toBe(roleAtlasUrl);
 
     const region = rolePortraitRegion(role);
@@ -137,7 +144,7 @@ describe("結果頁與分享圖卡的角色一致性", () => {
     for (const axis of ["M", "A"] as const)
       expect(texts()).toContain(
         result[axis].level
-          ? `${result[axis].level} 測試定位`
+          ? levelTitle(result[axis].level)
           : result[axis].label,
       );
   });
@@ -181,9 +188,9 @@ it("v5 全答對圖卡顯示 M2、A2 的角色圖像與線上範圍", async () =
   );
   await createShareCard(result);
   expect(texts()).toContain("企劃整合師");
-  expect(texts()).toContain("M2 初步推定");
-  expect(texts()).toContain("A2 初步推定");
-  expect(texts().join(" ")).toContain("線上最高推定至 M2、A2");
+  expect(texts()).toContain("M2 整合企劃級");
+  expect(texts()).toContain("A2 方法設計級");
+  expect(texts().join(" ")).toContain("本測驗評估到行銷企劃與 AI 工作方法整理");
   expect(ctx.drawImage.mock.calls[0].slice(1, 5)).toEqual(
     (() => {
       const { x, y, width, height } = rolePortraitRegion(

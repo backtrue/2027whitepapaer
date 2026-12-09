@@ -54,11 +54,14 @@ describe("20 個獨立角色頁", () => {
       for (const stage of [
         ...route.role.marketingStages,
         ...route.role.aiStages,
-      ])
+      ]) {
+        expect(stage.label).toMatch(/級$/);
+        expect(html).toContain(`${stage.code}｜${stage.label}`);
         for (const skill of stage.skills) {
           expect(html).toContain(skill.title);
           expect(html).toContain(skill.detail);
         }
+      }
       expect(html).toContain('href="/roles"');
       expect(html).toContain('href="/"');
     },

@@ -37,8 +37,9 @@ import {
   isArchivedScoring,
   onlineLimitNote,
 } from "../shared/screening";
-import { resolveRoleRoute } from "./roles";
+import { levelTitle, resolveRoleRoute } from "./roles";
 import { QuestionPrompt } from "./QuestionPrompt";
+import { ResearchNotice } from "./ResearchNotice";
 
 const DRAFT_KEY = "marketing-quiz-draft",
   RESULT_KEY = "marketing-quiz-result";
@@ -249,6 +250,9 @@ function Home({
             </p>
           )}
           <p className="time-note">完成時間為設計目標，將經試填驗證</p>
+          <p className="time-note">
+            開始前請先閱讀<a href="#research">匿名測試資料告知</a>
+          </p>
         </div>
         <div className="hero-art">
           <CompassArt />
@@ -327,13 +331,8 @@ function Home({
             正式版本將累積匿名樣本，供《2027
             行銷人才職能白皮書》分析，協助理解參與者的行銷專業與 AI 工作能力分布
           </p>
-          <p>
-            系統保存匿名隨機識別碼、題庫與評分版本、完成時間、職務／年資／產業、原始答案及雙軸結果，另保存自願填寫的題目難度星數與回饋時間。研究資料採上述欄位，姓名、Email、IP
-            與裝置指紋均排除於研究資料之外
-          </p>
-          <p>
-            目前測試紀錄僅供開發驗證。正式研究告知與資料保存期限待作者確認；研究結論將揭露招募管道與樣本限制，以有效完成樣本為分母
-          </p>
+          <ResearchNotice />
+          <p>研究結論將揭露招募管道與樣本限制，以有效完成樣本為分母</p>
           <p className="research-limit">
             結果為初步測驗定位，實際職能與職級需另行評估
           </p>
@@ -348,7 +347,7 @@ type Draft = {
   selected: Record<string, string>;
   index: number;
 };
-function Quiz({
+export function Quiz({
   quiz,
   finish,
 }: {
@@ -448,6 +447,7 @@ function Quiz({
           />
         </div>
       </div>
+      {draft.index === 0 && <ResearchNotice />}
       <section className="question-panel">
         <div className="question-meta">
           <span className={`question-kind ${q.axis === "A" ? "purple" : ""}`}>
@@ -738,7 +738,7 @@ export function Result({
           <Check size={30} />
         </div>
         <p>測驗已完成</p>
-        <h1>看見你的雙軸測試定位</h1>
+        <h1>看見你的雙軸戰力</h1>
         <p className="result-intro">{onlineLimitNote}</p>
         <div className="test-notice">
           開發測試版｜題目與門檻供功能驗收，正式內容待作者確認
@@ -756,7 +756,11 @@ export function Result({
               <span className="axis-letter">{axis}</span>
               <h2>{axis === "M" ? "行銷專業" : "AI 工作能力"}</h2>
             </div>
-            <h3>{result[axis].label}</h3>
+            <h3>
+              {result[axis].level
+                ? levelTitle(result[axis].level)
+                : result[axis].label}
+            </h3>
             <p>{result[axis].description}</p>
             <div className="score-evidence">
               <span>{result[axis].stages ? "判級情境題" : "客觀情境題"}</span>
@@ -794,7 +798,7 @@ export function Result({
                   return (
                     <section className="stage-result" key={stage.code}>
                       <div className="stage-result-heading">
-                        <strong>{stage.code}</strong>
+                        <strong>{levelTitle(stage.code)}</strong>
                         <span>
                           {stage.passed
                             ? priorPassed
@@ -854,15 +858,18 @@ export function Result({
           <p>完整矩陣共 20 格。線上可推定 6 格，其餘組合須以實務證據確認</p>
           {result.position ? (
             <p className="position-label">
-              線上初步推定 {result.position.M} × {result.position.A}
+              能力組合：{levelTitle(result.position.M)} ×{" "}
+              {levelTitle(result.position.A)}
             </p>
           ) : (
             <div className="unpositioned">
               <h3>本次結果另列於矩陣之外</h3>
               <p>
-                M：{result.M.label}
+                M：
+                {result.M.level ? levelTitle(result.M.level) : result.M.label}
                 <br />
-                A：{result.A.label}
+                A：
+                {result.A.level ? levelTitle(result.A.level) : result.A.label}
               </p>
               <p>兩軸皆符合起點條件時，才會標示矩陣位置</p>
             </div>
@@ -891,7 +898,7 @@ export function Result({
         </button>
       </section>
       <p className="result-disclaimer">
-        結果為初步測驗定位，實際職能、職級與認證需另行評估
+        本結果依本次作答產生，實際職能、職級與認證需搭配工作成果評估
         <br />
         題庫 {result.version_id}　／　評分 {result.rules_version}
       </p>

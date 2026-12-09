@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "marketing-readiness-2027",
+  "account_id": "1011e1b1e32fe7670560f6949c99ff9e",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-06",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true,
+  },
+  "vars": {
+    "APP_ENV": "development",
+    "ACTIVE_QUIZ_VERSION": "dev-2027-v6",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "marketing-quiz-beta",
+      "database_id": "8effad1c-1e23-4bfd-bad8-18c9ce79a17d",
+      "migrations_dir": "migrations",
+    },
+  ],
+}

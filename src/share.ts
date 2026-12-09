@@ -1,6 +1,6 @@
 import type { QuizResult } from "../shared/types";
 import { isArchivedScoring, onlineLimitNote } from "../shared/screening";
-import { getResultRole } from "./roles";
+import { getResultRole, levelTitle } from "./roles";
 import { roleAtlasUrl, rolePortraitRegion } from "./role-portrait";
 
 function loadRoleAtlas(): Promise<HTMLImageElement> {
@@ -33,11 +33,7 @@ export async function createShareCard(result: QuizResult): Promise<Blob> {
   ctx.fillText("2027 行銷人戰力測驗", 64, 76);
   ctx.fillStyle = "#273849";
   ctx.font = `${role ? "500 28px" : "700 48px"} "PingFang TC", "Microsoft JhengHei", sans-serif`;
-  ctx.fillText(
-    result.development ? "我的雙軸測試定位" : "我的雙軸初步定位",
-    64,
-    role ? 145 : 165,
-  );
+  ctx.fillText("我的雙軸戰力", 64, role ? 145 : 165);
   if (role && portrait) {
     ctx.font = '700 58px "PingFang TC", "Microsoft JhengHei", sans-serif';
     ctx.fillText(role.name, 64, 225);
@@ -65,17 +61,13 @@ export async function createShareCard(result: QuizResult): Promise<Blob> {
     ctx.fillText(title, x + 30, role ? 319 : 267);
     ctx.font = `${role ? "700 34px" : "700 46px"} "PingFang TC", "Microsoft JhengHei", sans-serif`;
     ctx.fillText(
-      result[axis].level
-        ? isArchivedScoring(result)
-          ? `${result[axis].level} 測試定位`
-          : `${result[axis].level} 初步推定`
-        : result[axis].label,
+      result[axis].level ? levelTitle(result[axis].level) : result[axis].label,
       x + 30,
       role ? 382 : 355,
     );
   };
-  label("M", 64, "M 行銷專業", "#E1EFEB");
-  label("A", role ? 398 : 631, "A AI 工作能力", "#ECE9F5");
+  label("M", 64, "行銷專業", "#E1EFEB");
+  label("A", role ? 398 : 631, "AI 工作能力", "#ECE9F5");
   ctx.fillStyle = "#52626A";
   ctx.font = '500 21px "PingFang TC", "Microsoft JhengHei", sans-serif';
   ctx.fillText(

@@ -1,6 +1,8 @@
 # 2027 行銷人戰力測驗
 
-本機 MVP，載入開發測試題庫與測試評分條件，正式內容與發布等待作者確認
+開發測試版，載入測試題庫與測試評分條件，正式內容與發布等待作者確認
+
+線上測試入口：[2027 行銷人戰力測驗](https://marketing-readiness-2027.backtrue.workers.dev/)
 
 ## 本機啟動
 
@@ -70,6 +72,21 @@ D1 保存 quiz_version、question、submission、answer。提交識別碼由客�
 結果頁自動顯示難度回饋視窗，1 星最簡單、5 星最困難，可略過或由結果頁再次開啟。每次完成測驗保存第一筆有效回饋及時間，重試會回傳已保存內容。同一次瀏覽作業會記住已填寫或略過狀態。匿名 CSV 最後兩欄為 `difficulty_rating`、`difficulty_rated_at`，略過時保留空值。本機以 `0007_difficulty_feedback.sql` 建立回饋表
 
 圖卡於瀏覽器產生 1200×630 PNG，內容為雙軸定位、版本與測試告知。分享功能提供測驗首頁網址
+
+## 線上測試版
+
+測試版使用 `wrangler.beta.jsonc` 與獨立的 `marketing-quiz-beta` D1，維持 `APP_ENV=development` 及 `dev-2027-v6`。本機開發沿用 `wrangler.jsonc`
+
+```sh
+npm run db:migrate:beta
+npm run deploy:beta
+```
+
+管理金鑰以 `wrangler secret put ADMIN_TOKEN --config wrangler.beta.jsonc` 設定。對應本機管理金鑰保存在已忽略的 `.dev.vars.beta`，正式發布由作者另行確認
+
+首頁與作答第一題前呈現匿名資料告知。測試紀錄保存至管理者確認結束測試，之後由管理者決定刪除安排，依[本次核准範圍](docs/BETA_DEPLOYMENT_SPEC.md)執行
+
+本次上線與資料讀回結果見[測試版驗收報告](docs/BETA_DEPLOYMENT_ACCEPTANCE.md)
 
 ## 正式版本交接
 

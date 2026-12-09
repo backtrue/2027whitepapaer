@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 const files = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -7,15 +7,18 @@ const files = (dir) =>
 const content = files("dist/client")
   .map((f) => readFileSync(f, "utf8"))
   .join("\n");
-const token = readFileSync(".dev.vars", "utf8").match(
-  /^ADMIN_TOKEN=(.+)$/m,
-)?.[1];
+const tokens = [".dev.vars", ".dev.vars.beta"]
+  .filter(existsSync)
+  .flatMap((file) => {
+    const token = readFileSync(file, "utf8").match(/^ADMIN_TOKEN=(.+)$/m)?.[1];
+    return token ? [token] : [];
+  });
 for (const secret of [
   "correct_option_id",
   "minimum_evidence",
   "payload_hash",
   "rules_json",
-  ...(token ? [token] : []),
+  ...tokens,
 ]) {
   if (content.includes(secret)) throw new Error("公開建置包含伺服器專用內容");
 }

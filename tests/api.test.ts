@@ -6,6 +6,7 @@ import { answersAt, setAnswer } from "./helpers";
 import type { PublicQuiz, Receipt, Statistics } from "../shared/types";
 import { developmentQuiz } from "../fixtures/development";
 import { scoreQuiz } from "../worker/engine";
+import handler from "../worker/index";
 
 let mf: Miniflare;
 let db: D1Database;
@@ -82,6 +83,24 @@ describe("Workers / D1 整合", () => {
     expect((await get(path, { Authorization: "Bearer wrong" })).status).toBe(
       401,
     );
+  });
+  it("測試版題庫由開發環境提供，正式環境維持核准條件", async () => {
+    const bindings = { DB: db, ACTIVE_QUIZ_VERSION: "dev-2027-v1" };
+    const request = () => new Request("https://quiz.example/api/quiz");
+    const development = await handler.fetch(request(), {
+      ...bindings,
+      APP_ENV: "development",
+    });
+    expect(development.status).toBe(200);
+    expect(await development.json()).toMatchObject({ development: true });
+    const production = await handler.fetch(request(), {
+      ...bindings,
+      APP_ENV: "production",
+    });
+    expect(production.status).toBe(503);
+    expect(await production.json()).toEqual({
+      error: "測驗準備中，正式版本確認後開放",
+    });
   });
   it("拒絕不合法版本、缺漏、重複、選項、題目與個資", async () => {
     const p = payload();

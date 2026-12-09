@@ -1,0 +1,23 @@
+{
+  "url": "https://marketing-readiness-2027.backtrue.workers.dev",
+  "checked_at": "2026-12-09T12:51:08.686Z",
+  "version": "dev-2027-v6",
+  "rules": "dev-rules-v6",
+  "development": true,
+  "questions": 25,
+  "noindex": "noindex, nofollow",
+  "cache": "no-store",
+  "unauthorizedAdmin": 401,
+  "authorizedAdmin": 200,
+  "total": 1,
+  "located": 1,
+  "matrix": 1,
+  "test_submission_id": "55335920-a74e-4eff-8016-01cfd61978ff",
+  "answers": 25,
+  "allAnswersMatch": true,
+  "M": "M2",
+  "A": "A2",
+  "difficulty": "4",
+  "difficultyTime": "2026-12-09T12:49:13.937Z",
+  "clientBundleMatches": true
+}
