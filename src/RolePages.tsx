@@ -82,9 +82,6 @@ export function HomeRolePreview() {
           <ArrowRight size={17} aria-hidden="true" />
         </a>
       </div>
-      <p className="role-draft-note">
-        角色與技能說明為開發草案，正式職能標準及門檻待確認
-      </p>
       <div className="home-role-grid">
         {roles.map((role) => (
           <a
@@ -122,9 +119,6 @@ export function RoleIndex() {
           <br />
           從角色形象開始，看看行銷專業與 AI 工作能力如何搭配
         </p>
-        <div className="role-draft-note">
-          角色與技能說明為開發草案，正式職能標準及門檻待確認
-        </div>
       </section>
       {marketingStages.map((stage) => {
         const group = roles.filter((role) => role.M === stage.code);
@@ -280,18 +274,14 @@ export function RoleDetail({ role }: { role: MarketingRole }) {
           </p>
           <h1>{role.name}</h1>
           <p className="role-summary">{role.summary}</p>
-          <div className="role-draft-note">角色與技能說明草案</div>
         </div>
         <RolePortrait role={role} large />
       </section>
       <section className="role-skills-intro">
         <h2>這個角色所需的技能</h2>
         <p>
-          行銷專業與 AI
-          工作能力各自累積，以下分開整理目前階段的工作重點與前階段基礎
-        </p>
-        <p className="role-skill-status">
-          技能內容供開發預覽與討論，正式職能標準及分級門檻待作者確認
+          行銷專業說明工作範圍與判斷，AI
+          工作能力說明如何運用工具完成工作。以下列出本階段的重點，前階段基礎技能可展開閱讀
         </p>
       </section>
       <div className="role-skill-columns">

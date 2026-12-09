@@ -19,7 +19,7 @@ describe("首頁角色圖鑑預覽", () => {
     }
     expect(html).toContain('href="/roles"');
     expect(html).toContain("查看完整角色圖鑑");
-    expect(html).toContain("角色與技能說明為開發草案");
+    expect(html).not.toMatch(/草案|職能標準及門檻待確認/);
   });
 
   it("首頁在題庫準備前可閱讀預覽，保留原內容與開始入口", () => {

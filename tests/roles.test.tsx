@@ -49,8 +49,8 @@ describe("20 個獨立角色頁", () => {
       expect(html).toContain("這個角色所需的技能");
       expect(html).toContain('id="skill-M"');
       expect(html).toContain('id="skill-A"');
-      expect(html).toContain("角色與技能說明草案");
-      expect(html).toContain("正式職能標準及分級門檻待作者確認");
+      expect(html).toContain(route.role.summary);
+      expect(html).not.toMatch(/草案|開發預覽|待作者確認|門檻待確認/);
       for (const stage of [
         ...route.role.marketingStages,
         ...route.role.aiStages,
@@ -68,6 +68,7 @@ describe("20 個獨立角色頁", () => {
   );
   it("圖鑑提供完整 20 個獨立網址", () => {
     const html = renderToStaticMarkup(<RoleIndex />);
+    expect(html).not.toMatch(/草案|開發預覽|門檻待確認/);
     for (const role of roles)
       expect(html).toContain(`href="${rolePath(role)}"`);
     expect(html.match(/class="role-card"/g)).toHaveLength(20);
@@ -82,9 +83,9 @@ describe("20 個獨立角色頁", () => {
       "A4",
     ]);
     const html = renderToStaticMarkup(<RoleDetail role={role} />);
-    expect(html).toContain("交辦清楚的 AI 任務");
-    expect(html).toContain("部署實際工作流程");
-    expect(html).not.toContain("設定行銷方向");
+    expect(html).toContain("把 AI 任務交代清楚");
+    expect(html).toContain("讓流程依排程執行");
+    expect(html).not.toContain("決定行銷優先順序");
   });
   it("M4A1 的行銷與 AI 階段分開累積", () => {
     const role = getRole("M4A1")!;
@@ -97,9 +98,9 @@ describe("20 個獨立角色頁", () => {
     ]);
     expect(role.aiStages.map((stage) => stage.code)).toEqual(["A1"]);
     const html = renderToStaticMarkup(<RoleDetail role={role} />);
-    expect(html).toContain("確認任務與交付");
-    expect(html).toContain("配置成長資源");
-    expect(html).not.toContain("部署實際工作流程");
+    expect(html).toContain("問清楚要交什麼");
+    expect(html).toContain("分配短期與長期資源");
+    expect(html).not.toContain("讓流程依排程執行");
   });
   it("角色圖像的首格、中間格及末格各自對應既有圖集", () => {
     for (const [code, expectedRegion] of [
