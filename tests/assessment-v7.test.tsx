@@ -289,6 +289,34 @@ it("保存成功及冪等重試才回傳20題解析，非法與跨來源提交�
   expect(JSON.parse(stored!.result_json)).toEqual(receipt.result);
   expect(stored!.result_json).not.toContain("explanation");
 });
+it("保存後回應遺失再以原答卷並行重送，只留一份25題紀錄", async () => {
+  const p = payload();
+  const db = await mf.getD1Database("DB");
+  const counts = async () => ({
+    submissions: await db
+      .prepare("SELECT COUNT(*) AS n FROM submission WHERE submission_id=?")
+      .bind(p.submission_id)
+      .first<number>("n"),
+    answers: await db
+      .prepare("SELECT COUNT(*) AS n FROM answer WHERE submission_id=?")
+      .bind(p.submission_id)
+      .first<number>("n"),
+  });
+  expect(await counts()).toEqual({ submissions: 0, answers: 0 });
+  const savedResponse = await post(p);
+  expect(savedResponse.status).toBe(201);
+  await savedResponse.arrayBuffer();
+  expect(await counts()).toEqual({ submissions: 1, answers: 25 });
+  const retries = await Promise.all([post(p), post(p), post(p)]);
+  expect(retries.map((r) => r.status)).toEqual([200, 200, 200]);
+  const receipts = (await Promise.all(
+    retries.map((r) => r.json()),
+  )) as Receipt[];
+  expect(receipts[1]).toEqual(receipts[0]);
+  expect(receipts[2]).toEqual(receipts[0]);
+  expect(receipts[0].result.position).toEqual({ M: "M4", A: "A4" });
+  expect(await counts()).toEqual({ submissions: 1, answers: 25 });
+});
 it("後台與CSV依v7完整矩陣計算，歷版仍保留M2/A2", async () => {
   const headers = await adminTestHeaders(secret);
   const stats = (await (

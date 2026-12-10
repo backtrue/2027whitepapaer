@@ -49,9 +49,10 @@ import {
 } from "./result-sharing";
 import { SharedResult } from "./SharedResult";
 import { ResearchPage } from "./ResearchPage";
+import { DRAFT_KEY, parseQuizDraft, type QuizDraft } from "./quiz-draft";
+import { createQuestionNavigationGuard } from "./quiz-navigation";
 
-const DRAFT_KEY = "marketing-quiz-draft",
-  RESULT_KEY = "marketing-quiz-result";
+const RESULT_KEY = "marketing-quiz-result";
 function readSession<T>(key: string): T | null {
   try {
     return JSON.parse(sessionStorage.getItem(key) ?? "null");
@@ -137,10 +138,19 @@ export function App() {
     navigate("/result");
   };
   const start = () => {
-    removeSession(DRAFT_KEY);
     setReceipt(null);
     removeSession(RESULT_KEY);
     navigate("/quiz");
+  };
+  const savedDraft = quiz ? parseQuizDraft(readSession(DRAFT_KEY), quiz) : null;
+  const restart = () => {
+    if (
+      savedDraft &&
+      !window.confirm("重新開始會清除目前進度，從第 1 題作答。確定重新開始？")
+    )
+      return;
+    removeSession(DRAFT_KEY);
+    start();
   };
   return (
     <>
@@ -204,9 +214,16 @@ export function App() {
         receipt &&
         receipt.result.version_id === quiz?.version_id &&
         receipt.result.rules_version === quiz?.rules_version ? (
-        <Result receipt={receipt} restart={start} />
+        <Result receipt={receipt} restart={restart} />
       ) : (
-        <Home start={start} ready={!!quiz} error={error} quiz={quiz} />
+        <Home
+          start={start}
+          restart={restart}
+          draft={savedDraft}
+          ready={!!quiz}
+          error={error}
+          quiz={quiz}
+        />
       )}
       <footer className="site-footer">
         <span>2027 行銷人才職能研究</span>
@@ -234,11 +251,15 @@ function Loading({ error }: { error: string }) {
 }
 function Home({
   start,
+  restart,
+  draft,
   ready,
   error,
   quiz,
 }: {
   start: () => void;
+  restart: () => void;
+  draft: QuizDraft | null;
   ready: boolean;
   error: string;
   quiz: PublicQuiz | null;
@@ -267,9 +288,26 @@ function Home({
             disabled={!ready}
             onClick={start}
           >
-            {ready ? "開始測試版測驗" : error ? "測驗準備中" : "正在載入測驗"}
+            {ready
+              ? draft
+                ? "繼續作答"
+                : "開始測試版測驗"
+              : error
+                ? "測驗準備中"
+                : "正在載入測驗"}
             <ArrowRight size={21} />
           </button>
+          {draft && quiz && (
+            <div className="draft-resume">
+              <p>
+                已回答 {Object.keys(draft.selected).length} /{" "}
+                {quiz.questions.length} 題，繼續第 {draft.index + 1} 題
+              </p>
+              <button className="text-button" onClick={restart}>
+                重新開始
+              </button>
+            </div>
+          )}
           <div className="hero-meta">
             <span>
               <Clock3 size={16} />
@@ -385,12 +423,6 @@ function Home({
     </main>
   );
 }
-type Draft = {
-  version_id: string;
-  submission_id: string;
-  selected: Record<string, string>;
-  index: number;
-};
 export function Quiz({
   quiz,
   finish,
@@ -398,23 +430,38 @@ export function Quiz({
   quiz: PublicQuiz;
   finish: (receipt: Receipt) => void;
 }) {
-  const [draft, setDraft] = useState<Draft>(() => {
-    const d = readSession<Draft>(DRAFT_KEY);
-    return d?.version_id === quiz.version_id &&
-      typeof d.selected === "object" &&
-      d.index >= 0 &&
-      d.index < quiz.questions.length
-      ? d
-      : {
-          version_id: quiz.version_id,
-          submission_id: crypto.randomUUID(),
-          selected: {},
-          index: 0,
-        };
+  const [draft, setDraft] = useState<QuizDraft>(() => {
+    return (
+      parseQuizDraft(readSession(DRAFT_KEY), quiz) ?? {
+        version_id: quiz.version_id,
+        submission_id: crypto.randomUUID(),
+        selected: {},
+        index: 0,
+      }
+    );
   });
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const title = useRef<HTMLHeadingElement>(null);
+  const navigationGuard = useRef(createQuestionNavigationGuard());
+  const submitting = useRef(false);
+  const [moving, setMoving] = useState(false);
+  const navigationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (navigationTimer.current !== null)
+        clearTimeout(navigationTimer.current);
+    },
+    [],
+  );
+  const releaseAfterSettling = () => {
+    setMoving(true);
+    if (navigationTimer.current !== null) clearTimeout(navigationTimer.current);
+    navigationTimer.current = setTimeout(
+      () => setMoving(false),
+      navigationGuard.current.remainingMs() + 1,
+    );
+  };
   useEffect(() => {
     storeSession(DRAFT_KEY, draft);
   }, [draft]);
@@ -426,7 +473,15 @@ export function Quiz({
     count = quiz.questions.filter((q) => draft.selected[q.question_id]).length;
   const stage =
     q.axis === "M" ? "行銷專業" : q.axis === "A" ? "AI 工作能力" : "背景資料";
+  const moveTo = (index: number) => {
+    if (navigationGuard.current.isBlocked() || submitting.current) return;
+    navigationGuard.current.begin();
+    releaseAfterSettling();
+    setDraft((d) => ({ ...d, index }));
+    setError("");
+  };
   const submit = async () => {
+    if (submitting.current) return;
     const missing = quiz.questions.findIndex(
       (q) => !draft.selected[q.question_id],
     );
@@ -435,6 +490,8 @@ export function Quiz({
       setError("請完成這一題，再提交測驗");
       return;
     }
+    submitting.current = true;
+    storeSession(DRAFT_KEY, draft);
     setBusy(true);
     setError("");
     const input: SubmissionInput = {
@@ -456,11 +513,29 @@ export function Quiz({
     } catch (e) {
       setError(e instanceof Error ? e.message : "答案已保留，請重試提交");
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   };
   return (
-    <main id="main" className="quiz-main">
+    <main
+      id="main"
+      className="quiz-main"
+      onPointerDownCapture={(event) => {
+        if (navigationGuard.current.blockActivation()) {
+          releaseAfterSettling();
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }}
+      onClickCapture={(event) => {
+        if (navigationGuard.current.blockActivation(event.detail)) {
+          releaseAfterSettling();
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }}
+    >
       <div className="quiz-progress">
         <div className="stage-list" aria-label="測驗階段">
           {["行銷專業", "AI 工作能力", "背景資料"].map((s, i) => (
@@ -492,7 +567,7 @@ export function Quiz({
         </div>
       </div>
       {draft.index === 0 && <ResearchNotice />}
-      <section className="question-panel">
+      <section className="question-panel" aria-busy={moving}>
         <div className="question-meta">
           <span className={`question-kind ${q.axis === "A" ? "purple" : ""}`}>
             {q.type === "self_report"
@@ -515,7 +590,7 @@ export function Quiz({
               ? "選項為開發測試資料，請選擇較接近的項目"
               : "請選擇一個答案，也可以選擇「不知道」"}
         </p>
-        <fieldset disabled={busy}>
+        <fieldset key={q.question_id} disabled={busy || moving}>
           <legend className="sr-only">{q.prompt}</legend>
           <div className="options">
             {q.options.map((o, i) => (
@@ -529,10 +604,22 @@ export function Quiz({
                   value={o.option_id}
                   checked={draft.selected[q.question_id] === o.option_id}
                   onChange={() => {
-                    setDraft((d) => ({
-                      ...d,
-                      selected: { ...d.selected, [q.question_id]: o.option_id },
-                    }));
+                    if (
+                      navigationGuard.current.isBlocked() ||
+                      submitting.current
+                    )
+                      return;
+                    setDraft((d) =>
+                      d.index !== draft.index
+                        ? d
+                        : {
+                            ...d,
+                            selected: {
+                              ...d.selected,
+                              [q.question_id]: o.option_id,
+                            },
+                          },
+                    );
                     setError("");
                   }}
                 />
@@ -557,11 +644,8 @@ export function Quiz({
         <div className="question-actions">
           <button
             className="back-button"
-            disabled={draft.index === 0 || busy}
-            onClick={() => {
-              setDraft((d) => ({ ...d, index: d.index - 1 }));
-              setError("");
-            }}
+            disabled={draft.index === 0 || busy || moving}
+            onClick={() => moveTo(draft.index - 1)}
           >
             <ArrowLeft size={18} />
             上一題
@@ -569,8 +653,8 @@ export function Quiz({
           {draft.index < quiz.questions.length - 1 ? (
             <button
               className="primary"
-              disabled={!draft.selected[q.question_id] || busy}
-              onClick={() => setDraft((d) => ({ ...d, index: d.index + 1 }))}
+              disabled={!draft.selected[q.question_id] || busy || moving}
+              onClick={() => moveTo(draft.index + 1)}
             >
               下一題
               <ArrowRight size={18} />
@@ -578,7 +662,7 @@ export function Quiz({
           ) : (
             <button
               className="primary"
-              disabled={busy || count !== quiz.questions.length}
+              disabled={busy || moving || count !== quiz.questions.length}
               onClick={submit}
             >
               {busy ? "正在保存結果" : error ? "重試提交" : "提交並查看結果"}

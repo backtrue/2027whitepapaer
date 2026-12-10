@@ -1,0 +1,23 @@
+{
+  "checked_at": "2026-12-10T12:24:51.000Z",
+  "base": "https://quiz.thinkwithblack.com",
+  "bundle": {
+    "path": "/assets/index-aAToW679.js",
+    "status": 200,
+    "sha256": "699dcb9e73096e261cfb67651fc2097f416ecbd566edde8fb66c56db4f357745",
+    "matches_local": true,
+    "has_continue": true,
+    "has_restart": true,
+    "owner_email_exposed": false
+  },
+  "home_uses_same_bundle": true,
+  "noindex": true,
+  "quiz": {
+    "version_id": "dev-2027-v7",
+    "rules_version": "dev-rules-v7",
+    "development": true,
+    "questions": 25,
+    "has_private_answers": false
+  },
+  "admin_unauthorized_status": 401
+}

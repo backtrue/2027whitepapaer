@@ -1,0 +1,37 @@
+{
+  "records": [
+    {
+      "attempt": 1,
+      "submission_id": "6b3b3bb1-6f7c-42fc-8bf0-0b23ab41a7fb",
+      "answer_count": 25,
+      "payload_sha256": "4f5080bb5b962ec86c25e0cfb653ebb656eada5701b4cfa077064cb253108bbc",
+      "outcome": "connection closed before upstream"
+    },
+    {
+      "attempt": 2,
+      "submission_id": "6b3b3bb1-6f7c-42fc-8bf0-0b23ab41a7fb",
+      "answer_count": 25,
+      "payload_sha256": "4f5080bb5b962ec86c25e0cfb653ebb656eada5701b4cfa077064cb253108bbc",
+      "upstream_status": 201,
+      "receipt_sha256": "de5c0789c66ae3323f33ffadd98a016da6da8373cbd9963434a187088f41e74e",
+      "outcome": "saved upstream; response connection closed"
+    },
+    {
+      "attempt": 3,
+      "submission_id": "6b3b3bb1-6f7c-42fc-8bf0-0b23ab41a7fb",
+      "answer_count": 25,
+      "payload_sha256": "4f5080bb5b962ec86c25e0cfb653ebb656eada5701b4cfa077064cb253108bbc",
+      "upstream_status": 200,
+      "receipt_sha256": "de5c0789c66ae3323f33ffadd98a016da6da8373cbd9963434a187088f41e74e",
+      "outcome": "receipt returned"
+    }
+  ],
+  "counts": {
+    "submissions": 1,
+    "answers": 25,
+    "distinct_questions": 25
+  },
+  "all_attempts_same_submission_id": true,
+  "all_attempts_identical_payload": true,
+  "saved_and_retry_receipt_identical": true
+}

@@ -1,0 +1,83 @@
+{
+  "baseline": {
+    "viewport": [
+      1440,
+      1000
+    ],
+    "q1": "a",
+    "action": "native coordinate clickCount=2 on next button center (988,761.7109375)",
+    "q2_checked": [
+      "b"
+    ],
+    "progress": 2
+  },
+  "fixed": {
+    "viewport": [
+      1440,
+      1000
+    ],
+    "q1_options": [
+      "a",
+      "c"
+    ],
+    "q2_checked": [],
+    "progress": 1,
+    "next_disabled": true,
+    "triple_click_plus_five_repeated_clicks": {
+      "q2_checked": [],
+      "progress": 1
+    },
+    "mobile": {
+      "viewport": [
+        390,
+        844
+      ],
+      "q1": "c",
+      "native_next_click_point": [
+        298,
+        626.8984375
+      ],
+      "double_click": true,
+      "q2_checked": [],
+      "progress": 1,
+      "next_disabled": true
+    }
+  },
+  "draft": {
+    "restart_cancel_kept_q2_and_two_answers": true,
+    "restart_confirm_reset_q1_and_zero_answers": true,
+    "reload_at_q3_preserved_two_answers": true,
+    "mobile_viewport": [
+      390,
+      844
+    ],
+    "mobile_document_width": 390,
+    "q2_a_changed_to_unknown_and_restored_after_home_continue": true,
+    "home_status": "已回答 2 / 25 題，繼續第 3 題"
+  },
+  "scope": "iab browser viewport tests; physical iPhone Safari not used",
+  "network_ui": {
+    "before_save_disconnect": {
+      "path": "/quiz",
+      "current_question": 25,
+      "answered": 25,
+      "error": "連線暫時中斷，答案已保留，請重試提交"
+    },
+    "after_saved_response_lost": {
+      "path": "/quiz",
+      "answered": 25,
+      "error": "連線暫時中斷，答案已保留，請重試提交"
+    },
+    "refresh": {
+      "current_question": 25,
+      "answered": 25,
+      "current_answer": "industry_1"
+    },
+    "third_attempt_double_click": {
+      "path": "/result",
+      "role": "全局指揮官",
+      "reviews": 20,
+      "dialogs": 0
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "base": "https://quiz.thinkwithblack.com",
+  "viewport": [
+    1440,
+    1000
+  ],
+  "next_double_click": {
+    "q2_checked": [],
+    "progress": 1,
+    "next_disabled": true
+  },
+  "refresh": {
+    "question": 3,
+    "answered": 2
+  },
+  "home": "已回答 2 / 25 題，繼續第 3 題",
+  "restart_cancel_kept_draft": true,
+  "browser_back": {
+    "path": "/",
+    "home_status": "已回答 2 / 25 題，繼續第 3 題"
+  },
+  "previous_double_click": {
+    "question": 1,
+    "checked": [
+      "c"
+    ],
+    "answered": 2
+  },
+  "restart_confirm": {
+    "question": 1,
+    "answered": 0
+  },
+  "keyboard_space_enter_then_three_returns": {
+    "question": 2,
+    "checked": [],
+    "answered": 1,
+    "next_disabled": true
+  },
+  "touch_mechanism": "shared pointer capture + disabled fieldset + sliding activation guard; physical iPhone Safari not tested",
+  "new_beta_submissions": 0
+}

@@ -260,6 +260,20 @@ fieldset {
   font-size: 12px;
   margin-top: 20px;
 }
+.draft-resume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 16px;
+  color: #526d60;
+  font-size: 13px;
+}
+@media (max-width: 700px) {
+  .draft-resume {
+    justify-content: center;
+  }
+}
 .hero-meta span {
   display: flex;
   align-items: center;
