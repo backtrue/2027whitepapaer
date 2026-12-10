@@ -1,0 +1,39 @@
+{
+  "url": "https://quiz.thinkwithblack.com",
+  "checked_at": "2026-12-10T05:45:57.681Z",
+  "domain": {
+    "hostname": "quiz.thinkwithblack.com",
+    "service": "marketing-readiness-2027",
+    "zone_name": "thinkwithblack.com",
+    "enabled": true,
+    "cert_id": "a152ec8a-e6fc-45ab-9d1c-e8a33b7b7076"
+  },
+  "https": 200,
+  "clientBundleMatches": true,
+  "version": "dev-2027-v6",
+  "development": true,
+  "questions": 25,
+  "noindex": "noindex, nofollow",
+  "rolePage": 200,
+  "unauthorizedAdmin": 401,
+  "authorizedAdmin": 200,
+  "sameOriginValidation": 400,
+  "crossOriginRejected": 403,
+  "oldEntry": 200,
+  "existingWorkerDomainsPreserved": 13,
+  "dnsStatus": 0,
+  "dnsAnswers": [
+    {
+      "name": "quiz.thinkwithblack.com",
+      "type": 1,
+      "TTL": 300,
+      "data": "172.67.150.144"
+    },
+    {
+      "name": "quiz.thinkwithblack.com",
+      "type": 1,
+      "TTL": 300,
+      "data": "104.21.47.189"
+    }
+  ]
+}

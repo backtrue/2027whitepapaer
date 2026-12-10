@@ -2,7 +2,7 @@
 
 開發測試版，載入測試題庫與測試評分條件，正式內容與發布等待作者確認
 
-線上測試入口：[2027 行銷人戰力測驗](https://marketing-readiness-2027.backtrue.workers.dev/)
+線上測試入口：[2027 行銷人戰力測驗](https://quiz.thinkwithblack.com/)
 
 ## 本機啟動
 
@@ -76,6 +76,8 @@ D1 保存 quiz_version、question、submission、answer。提交識別碼由客�
 ## 線上測試版
 
 測試版使用 `wrangler.beta.jsonc` 與獨立的 `marketing-quiz-beta` D1，維持 `APP_ENV=development` 及 `dev-2027-v6`。本機開發沿用 `wrangler.jsonc`
+
+ThinkWithBlack 測試站網址為 `https://quiz.thinkwithblack.com/`，由同一個 Worker 的 Custom Domain 提供服務。研究後台為 `https://quiz.thinkwithblack.com/admin`，原 workers.dev 入口持續可用
 
 ```sh
 npm run db:migrate:beta
