@@ -182,10 +182,6 @@ export function App() {
           ) : (
             <a href="/">回到首頁</a>
           )}
-          <span className="dev-tag">
-            <span />
-            開發測試版
-          </span>
         </nav>
       </header>
       {roleRoute ? (
@@ -227,7 +223,7 @@ export function App() {
       )}
       <footer className="site-footer">
         <span>2027 行銷人才職能研究</span>
-        <span>開發測試資料，正式內容待確認</span>
+
         <a href="/roles" className="footer-role-link">
           角色圖鑑
         </a>
@@ -291,7 +287,7 @@ function Home({
             {ready
               ? draft
                 ? "繼續作答"
-                : "開始測試版測驗"
+                : "開始測驗"
               : error
                 ? "測驗準備中"
                 : "正在載入測驗"}
@@ -340,10 +336,10 @@ function Home({
           </div>
         </div>
       </section>
-      <section className="intro-band" aria-label="測試版本說明">
+      <section className="intro-band" aria-label="測驗說明">
         <Sparkles size={21} />
         <p>
-          現在開放開發測試版體驗
+          探索你的行銷戰力
           <span>
             {quiz && isFullMatrixQuiz(quiz)
               ? "探索 M0～M4、A1～A4，找到你的行銷戰力角色"
@@ -579,7 +575,7 @@ export function Quiz({
           <span>
             {isAdvancedTopic(q.level_tag) && !supportsFullMatrix(quiz)
               ? "高階參考題"
-              : "開發測試題"}
+              : "情境題"}
           </span>
         </div>
         <QuestionPrompt prompt={q.prompt} titleRef={title} />
@@ -587,7 +583,7 @@ export function Quiz({
           {q.type === "self_report"
             ? "請依實際工作經驗選擇，經驗自評將獨立記錄"
             : q.type === "background"
-              ? "選項為開發測試資料，請選擇較接近的項目"
+              ? "請選擇較接近的項目"
               : "請選擇一個答案，也可以選擇「不知道」"}
         </p>
         <fieldset key={q.question_id} disabled={busy || moving}>
@@ -808,9 +804,9 @@ export function Result({
     try {
       downloadBlob(
         await createShareCard(result),
-        "2027-行銷人戰力測驗-測試圖卡.png",
+        "2027-行銷人戰力測驗-結果圖卡.png",
       );
-      setMessage("測試圖卡已產生");
+      setMessage("結果圖卡已產生");
     } catch (e) {
       setMessage((e as Error).message);
     } finally {
@@ -844,11 +840,6 @@ export function Result({
         </p>
         <h1>看見你的雙軸戰力</h1>
         <p className="result-intro">{resultScopeNote(result)}</p>
-        <div className="test-notice">
-          {isFullMatrixQuiz(result)
-            ? "開發測試版｜依本次作答探索角色與成長方向"
-            : "開發測試版｜題目與門檻供功能驗收，正式內容待作者確認"}
-        </div>
         {receipt.review?.length ? (
           <a className="secondary review-jump" href="#answer-review">
             查看 {receipt.review.length} 題正解與解析
@@ -1003,7 +994,7 @@ export function Result({
         <div className="share-actions">
           <button className="primary" disabled={busy} onClick={card}>
             <Download size={18} />
-            {busy ? "正在產生圖卡" : "下載測試圖卡"}
+            {busy ? "正在產生圖卡" : "下載結果圖卡"}
           </button>
           <button className="secondary" onClick={share}>
             <Share2 size={18} />
@@ -1241,9 +1232,7 @@ function Admin() {
       {stats && (
         <>
           <div className="test-notice">
-            {stats.development
-              ? "開發測試資料，統計供功能驗收"
-              : "本版本有效完成樣本"}
+            {stats.development ? "匿名作答統計" : "本版本有效完成樣本"}
             ｜評分版本 {stats.rules_version}
           </div>
           <p className="muted">

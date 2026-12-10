@@ -157,7 +157,7 @@ it("結果先顯示角色和解析，難度回饋為末段inline表單且可略�
 });
 it("研究說明有獨立內容與同一份匿名告知", () => {
   const html = renderToStaticMarkup(<ResearchPage />);
-  expect(html).toContain("關於這次匿名測試");
+  expect(html).toContain("關於這份測驗");
   expect(html).toContain("匿名測試資料告知");
   expect(html).toContain("25 題作答");
   expect(html).toContain("測試資料保存至管理者確認結束測試");

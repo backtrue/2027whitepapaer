@@ -72,8 +72,8 @@ export async function createShareCard(result: QuizResult): Promise<Blob> {
   ctx.font = '500 21px "PingFang TC", "Microsoft JhengHei", sans-serif';
   ctx.fillText(
     isArchivedScoring(result)
-      ? "開發測試版｜級別與文案供功能驗收，正式內容待確認"
-      : `${result.development ? "開發測試版｜" : ""}${resultScopeNote(result)}`,
+      ? "依本次作答呈現雙軸定位"
+      : resultScopeNote(result),
     64,
     490,
   );

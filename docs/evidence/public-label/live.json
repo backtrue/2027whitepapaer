@@ -1,0 +1,14 @@
+{
+  "asset": "/assets/index-Bct-c4RV.js",
+  "status": 200,
+  "sha256": "eff13f7d0de524872ea1402b1ddd39bd255245d047e21b2c395836f9b4f00e22",
+  "matches": true,
+  "old_label": false,
+  "ui": {
+    "homepage_start": "開始測驗",
+    "result_download": "下載結果圖卡",
+    "badge": false,
+    "old_text": false,
+    "reviews": 20
+  }
+}

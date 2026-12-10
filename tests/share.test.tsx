@@ -106,9 +106,7 @@ describe("結果頁與分享圖卡的角色一致性", () => {
     expect(ctx.drawImage.mock.invocationCallOrder[0]).toBeLessThan(
       canvas.toBlob.mock.invocationCallOrder[0],
     );
-    expect(texts()).toContain(
-      "開發測試版｜級別與文案供功能驗收，正式內容待確認",
-    );
+    expect(texts()).toContain("依本次作答呈現雙軸定位");
     expect(texts()).toContain(
       `題庫 ${result.version_id}　評分 ${result.rules_version}`,
     );

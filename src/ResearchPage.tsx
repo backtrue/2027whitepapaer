@@ -3,9 +3,9 @@ import { ResearchNotice } from "./ResearchNotice";
 export function ResearchPage() {
   return (
     <main id="main" className="research-page">
-      <h1>關於這次匿名測試</h1>
+      <h1>關於這份測驗</h1>
       <p>
-        「2027 行銷人戰力測驗」目前開放開發測試版，透過行銷專業與 AI
+        「2027 行銷人戰力測驗」透過行銷專業與 AI
         工作能力兩個面向，探索不同的角色與成長方向
       </p>
       <p>
