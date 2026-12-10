@@ -35,11 +35,14 @@ import {
 import {
   isAdvancedTopic,
   isArchivedScoring,
-  onlineLimitNote,
+  resultScopeNote,
+  isFullMatrixQuiz,
+  supportsFullMatrix,
 } from "../shared/screening";
 import { levelTitle, resolveRoleRoute } from "./roles";
 import { QuestionPrompt } from "./QuestionPrompt";
 import { ResearchNotice } from "./ResearchNotice";
+import { AnswerReview } from "./AnswerReview";
 
 const DRAFT_KEY = "marketing-quiz-draft",
   RESULT_KEY = "marketing-quiz-result";
@@ -266,7 +269,11 @@ function Home({
         <Sparkles size={21} />
         <p>
           現在開放開發測試版體驗
-          <span>線上最高推定至 M2、A2。完整角色圖鑑收錄 20 種組合</span>
+          <span>
+            {quiz && isFullMatrixQuiz(quiz)
+              ? "探索 M0～M4、A1～A4，找到你的行銷戰力角色"
+              : "完整角色圖鑑收錄 20 種組合"}
+          </span>
         </p>
       </section>
       <HomeRolePreview />
@@ -458,7 +465,7 @@ export function Quiz({
                 : "情境判斷"}
           </span>
           <span>
-            {isAdvancedTopic(q.level_tag) && !isArchivedScoring(quiz)
+            {isAdvancedTopic(q.level_tag) && !supportsFullMatrix(quiz)
               ? "高階參考題"
               : "開發測試題"}
           </span>
@@ -737,12 +744,26 @@ export function Result({
         <div className="success-mark">
           <Check size={30} />
         </div>
-        <p>測驗已完成</p>
+        <p>
+          {isFullMatrixQuiz(result) &&
+          receipt.review?.length === 20 &&
+          receipt.review.every((q) => q.is_correct)
+            ? "20 題全答對！"
+            : "測驗已完成"}
+        </p>
         <h1>看見你的雙軸戰力</h1>
-        <p className="result-intro">{onlineLimitNote}</p>
+        <p className="result-intro">{resultScopeNote(result)}</p>
         <div className="test-notice">
-          開發測試版｜題目與門檻供功能驗收，正式內容待作者確認
+          {isFullMatrixQuiz(result)
+            ? "開發測試版｜依本次作答探索角色與成長方向"
+            : "開發測試版｜題目與門檻供功能驗收，正式內容待作者確認"}
         </div>
+        {receipt.review?.length ? (
+          <a className="secondary review-jump" href="#answer-review">
+            查看 {receipt.review.length} 題正解與解析
+            <ArrowRight size={18} />
+          </a>
+        ) : null}
       </section>
       <DifficultyFeedback key={receipt.submission_id} receipt={receipt} />
       <ResultRoleSummary result={result} />
@@ -778,14 +799,18 @@ export function Result({
             {result[axis].advanced && (
               <p className="self-report-note">
                 {result[axis].stages
-                  ? "高階參考情境題答對 "
+                  ? isFullMatrixQuiz(result)
+                    ? "高階情境題答對 "
+                    : "高階參考情境題答對 "
                   : "其中高階情境題答對 "}
                 {result[axis].advanced.correct} / {result[axis].advanced.total}{" "}
                 題
                 {!result[axis].stages &&
                   result[axis].advanced.self_report_count > 0 &&
                   `，另有 ${result[axis].advanced.self_report_count} 題高階經驗自評`}
-                。高階題供學習參考
+                {isFullMatrixQuiz(result)
+                  ? "，已計入本次角色定位"
+                  : "。高階題供學習參考"}
               </p>
             )}
             {result[axis].stages && (
@@ -852,10 +877,15 @@ export function Result({
           ))}
         </section>
       )}
+      {receipt.review?.length ? <AnswerReview items={receipt.review} /> : null}
       <section className="result-matrix">
         <div>
           <h2>你的雙軸位置</h2>
-          <p>完整矩陣共 20 格。線上可推定 6 格，其餘組合須以實務證據確認</p>
+          <p>
+            {isFullMatrixQuiz(result)
+              ? "20 種行銷戰力組合，兩個面向各自展現你的特色"
+              : "完整矩陣共 20 格。線上可推定 6 格，其餘組合須以實務證據確認"}
+          </p>
           {result.position ? (
             <p className="position-label">
               能力組合：{levelTitle(result.position.M)} ×{" "}
@@ -1120,7 +1150,7 @@ function Admin() {
           <p className="muted">
             {isArchivedScoring(stats)
               ? "歷史開發版，依該版原規則顯示，請與新版分開解讀"
-              : onlineLimitNote}
+              : resultScopeNote(stats)}
           </p>
           <div className="admin-metrics">
             <div>
@@ -1244,7 +1274,7 @@ function Admin() {
                     <span>
                       {q.question_id}　{q.level_tag}{" "}
                       {isAdvancedTopic(q.level_tag) &&
-                        !isArchivedScoring(stats) &&
+                        !supportsFullMatrix(stats) &&
                         "高階參考題　"}
                       {q.prompt}
                     </span>

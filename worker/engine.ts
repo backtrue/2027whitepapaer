@@ -12,6 +12,8 @@ import {
   screeningLevels,
   isAdvancedTopic,
   usesStageScoring,
+  supportsFullMatrix,
+  isFullMatrixQuiz,
 } from "../shared/screening";
 import type { QuizDefinition } from "./model";
 
@@ -32,6 +34,7 @@ const exactKeys = (v: Record<string, unknown>, keys: string[]) =>
 export function validateDefinition(quiz: QuizDefinition): void {
   const legacy = isArchivedScoring(quiz);
   const stageScoring = usesStageScoring(quiz);
+  const full = supportsFullMatrix(quiz);
   const aiEnd = stageScoring ? 22 : 20;
   const total = aiEnd + 3;
   const ids = new Set(quiz.questions.map((q) => q.question_id));
@@ -59,6 +62,12 @@ export function validateDefinition(quiz: QuizDefinition): void {
       `題庫須依序提供 12 道 M 題、${aiEnd - 12} 道 A 題及 3 道背景題`,
     );
   for (const q of quiz.questions) {
+    if (
+      isFullMatrixQuiz(quiz) &&
+      q.type === "objective" &&
+      !q.explanation?.trim()
+    )
+      throw new Error(`題目解析需確認：${q.question_id}`);
     if (
       !legacy &&
       q.axis !== "background" &&
@@ -88,11 +97,11 @@ export function validateDefinition(quiz: QuizDefinition): void {
         quiz.questions.filter(
           (q) =>
             q.axis === axis &&
-            (legacy || screeningLevels[axis].includes(q.level_tag)),
+            (full || screeningLevels[axis].includes(q.level_tag)),
         ).length
     )
       throw new Error("判定證據數需確認");
-    const codes = (legacy ? matrixLevels : screeningLevels)[axis];
+    const codes = (full ? matrixLevels : screeningLevels)[axis];
     if (rule.levels.map((l) => l.code).join() !== codes.join())
       throw new Error("級別順序需確認");
     for (const l of rule.levels) {
@@ -215,18 +224,23 @@ export function validateInput(
 
 export function scoreQuiz(quiz: QuizDefinition, answers: Answer[]): QuizResult {
   const stageScoring = usesStageScoring(quiz);
+  const full = supportsFullMatrix(quiz);
   const selected = new Map(answers.map((a) => [a.question_id, a.option_id]));
   const axisScore = (axis: Axis): AxisResult => {
     const qs = quiz.questions.filter((q) => q.axis === axis);
     const objective = qs.filter(
       (q) =>
         q.type === "objective" &&
-        (!stageScoring || screeningLevels[axis].includes(q.level_tag)),
+        (!stageScoring || full || screeningLevels[axis].includes(q.level_tag)),
     );
     const self = qs.filter((q) => q.type === "self_report");
     const eligible = isArchivedScoring(quiz)
       ? qs
-      : qs.filter((q) => screeningLevels[axis].includes(q.level_tag));
+      : qs.filter(
+          (q) =>
+            (full || screeningLevels[axis].includes(q.level_tag)) &&
+            (!stageScoring || q.type === "objective"),
+        );
     const evidence = eligible.filter((q) =>
       q.options.some(
         (o) =>

@@ -1,7 +1,7 @@
 import { Check, Grid2X2, MoveUpRight } from "lucide-react";
 import {
   isAdvancedTopic,
-  isArchivedScoring,
+  supportsFullMatrix,
   matrixLevels,
 } from "../shared/screening";
 import type { QuizResult } from "../shared/types";
@@ -48,7 +48,7 @@ export function Matrix({
                 const unavailable = counts
                   ? !Object.hasOwn(counts, `${m}:${a}`)
                   : result &&
-                    !isArchivedScoring(result) &&
+                    !supportsFullMatrix(result) &&
                     (isAdvancedTopic(m) || isAdvancedTopic(a));
                 const active =
                   result?.position?.M === m && result.position.A === a;

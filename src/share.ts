@@ -1,5 +1,5 @@
 import type { QuizResult } from "../shared/types";
-import { isArchivedScoring, onlineLimitNote } from "../shared/screening";
+import { isArchivedScoring, resultScopeNote } from "../shared/screening";
 import { getResultRole, levelTitle } from "./roles";
 import { roleAtlasUrl, rolePortraitRegion } from "./role-portrait";
 
@@ -73,7 +73,7 @@ export async function createShareCard(result: QuizResult): Promise<Blob> {
   ctx.fillText(
     isArchivedScoring(result)
       ? "開發測試版｜級別與文案供功能驗收，正式內容待確認"
-      : `${result.development ? "開發測試版｜" : ""}${onlineLimitNote}`,
+      : `${result.development ? "開發測試版｜" : ""}${resultScopeNote(result)}`,
     64,
     490,
   );

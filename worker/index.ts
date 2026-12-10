@@ -13,6 +13,7 @@ import type {
 import { calculateStatistics, exportCsv, type RawRecord } from "./statistics";
 import type { Answer, DifficultyRating, Receipt } from "../shared/types";
 import { adminAuth, requireAdmin, type AuthEnv } from "./auth";
+import { submittedReview } from "./review";
 
 export interface Env extends AuthEnv {
   DB: D1Database;
@@ -52,6 +53,9 @@ async function definition(
       options: JSON.parse(String(q.options_json)),
       ...(q.correct_option_id
         ? { correct_option_id: q.correct_option_id }
+        : {}),
+      ...(typeof q.explanation === "string"
+        ? { explanation: q.explanation }
         : {}),
       competency_tag: q.competency_tag,
       level_tag: q.level_tag,
@@ -187,6 +191,7 @@ async function api(request: Request, env: Env): Promise<Response> {
         submission_id: existing.submission_id,
         completed_at: existing.completed_at,
         result: JSON.parse(existing.result_json),
+        review: submittedReview(quiz, input.answers),
       } satisfies Receipt);
     }
     if (quiz.version_id !== env.ACTIVE_QUIZ_VERSION || !available(quiz, env))
@@ -239,6 +244,7 @@ async function api(request: Request, env: Env): Promise<Response> {
         submission_id: saved.submission_id,
         completed_at: saved.completed_at,
         result: JSON.parse(saved.result_json),
+        review: submittedReview(quiz, input.answers),
       } satisfies Receipt,
       201,
     );

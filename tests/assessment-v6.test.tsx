@@ -126,7 +126,6 @@ it("25 題為 12M、10A、3 背景，16 判級、6 高階參考及自評，門�
   expect(() => validateDefinition(quiz)).not.toThrow();
   expect(config.vars).toMatchObject({
     APP_ENV: "development",
-    ACTIVE_QUIZ_VERSION: quiz.version_id,
   });
   expect([quiz.development, quiz.approved, quiz.status]).toEqual([
     true,

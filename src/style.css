@@ -1895,6 +1895,122 @@ fieldset {
   border-radius: 20px;
   background: white;
 }
+.review-jump {
+  margin-top: 18px;
+}
+.answer-review {
+  margin: 32px 0;
+  scroll-margin-top: 24px;
+}
+.answer-review > p {
+  color: var(--muted);
+  margin: 8px 0 20px;
+}
+.answer-review-item {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin: 12px 0;
+  overflow: hidden;
+}
+.answer-review-item summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  cursor: pointer;
+  padding: 18px 20px;
+  font-weight: 550;
+  list-style: none;
+}
+.answer-review-item summary::-webkit-details-marker {
+  display: none;
+}
+.answer-review-item summary::after {
+  content: "+";
+  font-size: 22px;
+  color: var(--green);
+}
+.answer-review-item[open] summary::after {
+  content: "−";
+}
+.answer-review-item summary > span:first-child {
+  flex: 1;
+}
+.review-correct {
+  color: var(--green);
+}
+.review-revisit {
+  color: #75603a;
+}
+.answer-review-body {
+  padding: 0 20px 24px;
+}
+.review-prompt,
+.review-explanation {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.review-options {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+}
+.review-options li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 8px 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-top: 8px;
+}
+.review-options .review-selected {
+  border-color: #b7a077;
+  background: #fbf7ee;
+}
+.review-options .review-answer {
+  border-color: #78a597;
+  background: #edf5ef;
+}
+.review-option-letter {
+  font-weight: 600;
+  color: var(--green);
+}
+.review-option-tags {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.review-option-tags:empty {
+  display: none;
+}
+.review-option-tags strong {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: white;
+  color: var(--green);
+}
+.answer-review-body h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.review-explanation {
+  color: #52626a;
+}
+@media (max-width: 700px) {
+  .answer-review-item summary {
+    gap: 8px;
+    padding: 16px 14px;
+    font-size: 13px;
+  }
+  .answer-review-body {
+    padding: 0 14px 18px;
+  }
+}
 .result-experience article {
   margin-top: 20px;
   padding-top: 20px;

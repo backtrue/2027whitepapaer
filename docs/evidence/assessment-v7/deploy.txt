@@ -1,0 +1,69 @@
+
+> marketing-readiness-2027@0.1.0 deploy:beta
+> npm run build:beta && node scripts/verify-client.mjs && wrangler deploy --config dist/marketing_readiness_2027/wrangler.json
+
+
+> marketing-readiness-2027@0.1.0 build:beta
+> QUIZ_BUILD_TARGET=beta npm run build
+
+
+> marketing-readiness-2027@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.1 building marketing_readiness_2027 environment for production...
+transforming...
+✓ 55 modules transformed.
+rendering chunks...
+Using secrets defined in .dev.vars
+computing gzip size...
+dist/marketing_readiness_2027/.dev.vars       0.23 kB
+dist/marketing_readiness_2027/wrangler.json   1.93 kB │ gzip:  1.02 kB
+dist/marketing_readiness_2027/index.js       72.77 kB │ gzip: 20.50 kB
+
+✓ built in 50ms
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2223 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/client/.assetsignore                                    0.02 kB
+dist/client/index.html                                       0.66 kB │ gzip:  0.45 kB
+dist/client/assets/role-atlas-no-labels-v2-DdVOJZqn.png  2,214.59 kB
+dist/client/assets/index-Ce44Rcq6.css                       37.64 kB │ gzip:  8.35 kB
+dist/client/assets/index-IbNre9Jt.js                       287.08 kB │ gzip: 91.37 kB
+
+✓ built in 833ms
+PASS：公開建置的內容已通過正解、評分規則與登入密鑰檢查
+
+ ⛅️ wrangler 4.171.0 (update available 4.172.1)
+───────────────────────────────────────────────
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+🌀 Building list of assets...
+✨ Read 6 files from the assets directory /Volumes/SD/Codex-Repos/2027whitepaper/dist/client
+🌀 Starting asset upload...
+🌀 Found 3 new or modified static assets to upload. Proceeding with upload...
++ /index.html
++ /assets/index-Ce44Rcq6.css
++ /assets/index-IbNre9Jt.js
+Uploaded 1 of 3 assets
+Uploaded 2 of 3 assets
+Uploaded 3 of 3 assets
+✨ Success! Uploaded 3 files (1 already uploaded) (1.41 sec)
+
+Total Upload: 71.07 KiB / gzip: 19.93 KiB
+Worker Startup Time: 3 ms
+Your Worker has access to the following bindings:
+Binding                                                                   Resource
+env.DB (marketing-quiz-beta)                                              D1 Database
+env.ASSETS                                                                Assets
+env.APP_ENV ("development")                                               Environment Variable
+env.ACTIVE_QUIZ_VERSION ("dev-2027-v7")                                   Environment Variable
+env.ADMIN_ORIGIN ("https://quiz.thinkwithblack.com")                      Environment Variable
+env.GOOGLE_CLIENT_ID ("681427332321-b8j9oomvafgjpj11e29o65n5...")         Environment Variable
+
+Uploaded marketing-readiness-2027 (4.25 sec)
+Deployed marketing-readiness-2027 triggers (1.44 sec)
+  https://marketing-readiness-2027.backtrue.workers.dev
+  quiz.thinkwithblack.com (custom domain)
+Current Version ID: 7c205159-b958-48b5-9bf2-cd88f8e3b262

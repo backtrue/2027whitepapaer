@@ -200,3 +200,24 @@ it("v5 全答對圖卡顯示 M2、A2 的角色圖像與線上範圍", async () =
     })(),
   );
 });
+
+it("v7 全答對圖卡呈現M4/A4角色，使用完整矩陣的測驗定位文案", async () => {
+  const { developmentQuizV7: quiz } =
+    await import("../fixtures/development-v7");
+  const result = scoreQuiz(
+    quiz,
+    quiz.questions.map((q) => ({
+      question_id: q.question_id,
+      option_id:
+        q.correct_option_id ??
+        (q.type === "self_report" ? "unknown" : q.options[0].option_id),
+    })),
+  );
+  await createShareCard(result);
+  expect(result.position).toEqual({ M: "M4", A: "A4" });
+  expect(texts()).toContain(roles.find((r) => r.code === "M4A4")!.name);
+  expect(texts()).toContain("M4 策略決策級");
+  expect(texts()).toContain("A4 部署維運級");
+  expect(texts().join(" ")).toContain("依本次作答探索 M0～M4、A1～A4");
+  expect(texts().join(" ")).not.toContain("本測驗評估到行銷企劃");
+});

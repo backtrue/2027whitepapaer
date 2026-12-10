@@ -1,0 +1,44 @@
+{
+  "surface": "iab",
+  "url": "http://127.0.0.1:5173/result",
+  "flow": "25 questions via visible radio controls and next/submit buttons",
+  "objective_answers": "20 correct",
+  "self_report_answers": "both unknown",
+  "result": {
+    "M": "M4",
+    "A": "A4",
+    "role": "全局指揮官",
+    "achievement": "20 題全答對！"
+  },
+  "review": {
+    "cards": 20,
+    "opened_display_order": [
+      1,
+      10
+    ],
+    "first_prompt_length": 184,
+    "selected_and_correct_labels": true,
+    "calculation_explanation_contains": [
+      "12,000＋3,000＝15,000",
+      "8,000",
+      "5,000"
+    ]
+  },
+  "mobile": {
+    "viewport": [
+      390,
+      844
+    ],
+    "document_width": 390,
+    "complete_question_visible_when_opened": true
+  },
+  "difficulty": "skipped via 先看結果",
+  "temporary_viewport_reset": true,
+  "live_home_readback": {
+    "url": "https://quiz.thinkwithblack.com/",
+    "ready": true,
+    "questionCount": 25,
+    "scope": "探索 M0～M4、A1～A4，找到你的行銷戰力角色",
+    "development": true
+  }
+}

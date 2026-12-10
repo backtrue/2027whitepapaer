@@ -1,0 +1,53 @@
+{
+  "public": {
+    "status": 200,
+    "version": "dev-2027-v7",
+    "questions": 25,
+    "development": true,
+    "robots": "noindex, nofollow",
+    "answerAndExplanationHidden": true
+  },
+  "submission": {
+    "status": 201,
+    "submission_id": "6b21aeba-4057-469f-bada-5d8aa66b24fc",
+    "synthetic_validation": true,
+    "position": {
+      "M": "M4",
+      "A": "A4"
+    },
+    "objective": [
+      {
+        "correct": 12,
+        "total": 12
+      },
+      {
+        "correct": 8,
+        "total": 8
+      }
+    ],
+    "self_report": "both unknown",
+    "reviewCount": 20,
+    "allPromptsAnswersAndExplanationsMatch": true
+  },
+  "retry": {
+    "status": 200,
+    "identical": true
+  },
+  "invalid": {
+    "incomplete": 400,
+    "crossOrigin": 403
+  },
+  "admin": {
+    "probe": "60 second owner session fixture",
+    "statisticsStatus": 200,
+    "csvStatus": 200,
+    "matrixCells": 20,
+    "ownCsvRowM4A4": true,
+    "unauthenticatedStatus": 401
+  },
+  "client": {
+    "asset": "/assets/index-IbNre9Jt.js",
+    "sha256": "5ed37fa2232bcec84fff5a66f696f9e23d80def6c17cfd4ac488ad50238e10ff",
+    "matchesBuild": true
+  }
+}

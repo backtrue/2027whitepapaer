@@ -1,0 +1,26 @@
+
+> marketing-readiness-2027@0.1.0 db:migrate:beta
+> wrangler d1 migrations apply marketing-quiz-beta --remote --config wrangler.beta.jsonc
+
+
+ ⛅️ wrangler 4.171.0 (update available 4.172.1)
+───────────────────────────────────────────────
+Resource location: remote
+
+Migrations to be applied:
+┌─────────────────────────────┐
+│ name                        │
+├─────────────────────────────┤
+│ 0009_full_matrix_review.sql │
+└─────────────────────────────┘
+? About to apply 1 migration(s)
+Your database may not be available to serve requests during the migration, continue?
+🤖 Using fallback value in non-interactive context: yes
+🌀 Executing on remote database marketing-quiz-beta (8effad1c-1e23-4bfd-bad8-18c9ce79a17d):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 28 commands in 5.22ms
+┌─────────────────────────────┬────────┐
+│ name                        │ status │
+├─────────────────────────────┼────────┤
+│ 0009_full_matrix_review.sql │ ✅     │
+└─────────────────────────────┴────────┘

@@ -9,7 +9,7 @@ export const matrixLevels: Record<Axis, string[]> = {
   A: [...screeningLevels.A, "A3", "A4"],
 };
 
-// 舊開發紀錄依原版本還原，後續題本一律使用白皮書的線上上限
+// 歷版依當時規則解讀，v7 開放完整角色矩陣
 const archivedRules: Record<string, string> = {
   "dev-2027-v1": "dev-rules-v1",
   "dev-2027-v2": "dev-rules-v2",
@@ -25,13 +25,37 @@ export function isArchivedScoring(version: {
 export function isAdvancedTopic(level: string) {
   return ["M3", "M4", "A3", "A4"].includes(level);
 }
+export function isFullMatrixQuiz(version: {
+  version_id: string;
+  rules_version: string;
+}) {
+  return (
+    version.version_id === "dev-2027-v7" &&
+    version.rules_version === "dev-rules-v7"
+  );
+}
+export function supportsFullMatrix(version: {
+  version_id: string;
+  rules_version: string;
+}) {
+  return isArchivedScoring(version) || isFullMatrixQuiz(version);
+}
+export function resultScopeNote(version: {
+  version_id: string;
+  rules_version: string;
+}) {
+  return isFullMatrixQuiz(version)
+    ? "依本次作答探索 M0～M4、A1～A4 的行銷戰力角色"
+    : onlineLimitNote;
+}
 export function usesStageScoring(version: {
   version_id: string;
   rules_version: string;
 }) {
   return (
-    version.version_id === "dev-2027-v6" &&
-    version.rules_version === "dev-rules-v6"
+    (version.version_id === "dev-2027-v6" &&
+      version.rules_version === "dev-rules-v6") ||
+    isFullMatrixQuiz(version)
   );
 }
 export const onlineLimitNote =

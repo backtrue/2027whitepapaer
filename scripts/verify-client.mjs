@@ -22,6 +22,9 @@ for (const secret of [
   "minimum_evidence",
   "payload_hash",
   "rules_json",
+  ...Object.values(
+    JSON.parse(readFileSync("fixtures/explanations-v7.json", "utf8")),
+  ),
   ...tokens,
 ]) {
   if (content.includes(secret)) throw new Error("公開建置包含伺服器專用內容");

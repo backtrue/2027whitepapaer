@@ -69,6 +69,20 @@ export type Receipt = {
   submission_id: string;
   completed_at: string;
   result: QuizResult;
+  review?: ObjectiveReview[];
+};
+export type ObjectiveReview = {
+  question_id: string;
+  axis: Axis;
+  level_tag: string;
+  competency_tag: string;
+  display_order: number;
+  prompt: string;
+  options: { option_id: string; text: string }[];
+  selected_option: { option_id: string; text: string };
+  correct_option: { option_id: string; text: string };
+  is_correct: boolean;
+  explanation: string;
 };
 export type DifficultyRating = { rating: number; rated_at: string };
 export type Distribution = Record<string, number>;

@@ -32,15 +32,15 @@ npm run preview
 
 ## 規格與設定
 
-唯一驗收規格：[Spec 快照](docs/sources/SPEC.md)，原始 [Google Docs Spec](https://docs.google.com/document/d/1rekDHuLOOWmal6gPW2BFxFZq7UminJmVbE4ufFSp7AM/edit)
+MVP 基礎規格：[Spec 快照](docs/sources/SPEC.md)，原始 [Google Docs Spec](https://docs.google.com/document/d/1rekDHuLOOWmal6gPW2BFxFZq7UminJmVbE4ufFSp7AM/edit)
 
 產品目的與流程：[PRD 快照](docs/sources/PRD.md)，原始 [Google Docs PRD](https://docs.google.com/document/d/12XjlntGG7W08KD8nGsZXGlGeUS7K9qFDRLwqIzF3kK0/edit)
 
-目前開發預覽採 [v6 容錯測驗版](fixtures/development-v6.ts)，共 12 道行銷題、10 道 AI 題及 3 道背景題。依白皮書第四章，線上逐階推定至 M2、A2。M3、M4、A3、A4 為高階參考題，保留原始作答、答對率及自評選項分布。歷版資料按當時的題庫與規則分開查詢。[白皮書正文](https://docs.google.com/document/d/1F-hvCyqXewPfDWBe7D3_Cb-QhMKh7lKnU3frE2C9fp4/edit)
+目前開發預覽採 [v7 完整角色定位版](fixtures/development-v7.ts)，沿用 12 道行銷題、10 道 AI 題及 3 道背景題。20 道客觀題可探索 M0～M4、A1～A4 的全部 20 個角色組合，20 題全對可得到 M4×A4。兩道經驗自評獨立呈現，題目、選項與正解沿用 v6。交卷後提供全部 20 題的完整題幹、選項、自己所選、正解與解析，作答前的公開題庫與建置保持隔離。本次唯一規格見 [v7 規格](docs/ASSESSMENT_V7_SPEC.md)
 
-`npm run fixtures:sql` 從各版 fixture 產生測試 SQL。`npm run db:migrate` 在本機套用新版題本與評分規則，v6 使用 `0008_development_stage_scoring.sql`。歷版題本、作答與統計可依原版本查詢
+`npm run fixtures:sql` 從各版 fixture 產生測試 SQL。`npm run db:migrate` 在本機套用新版題本與評分規則，v6 使用 `0008_development_stage_scoring.sql`；v7 使用 `0009_full_matrix_review.sql`，新增 nullable 的伺服器解析欄位與獨立題庫／規則版本。歷版題本、作答與統計可依原版本查詢
 
-v6 的 M0、M1、A1、A2 各為三題取二，M2 為四題取三，逐階通過。16 道客觀題參與判級，4 道高階客觀題與 2 道自評分開保存及呈現。結果列出各階答對題數、通過門檻、前階限制與待回顧的題目。自評逐項呈現所選的實際工作經驗。完整題目與範例見 [v6 審題本](docs/QUESTIONS_V6_ANSWER_KEY.md)，本次規格見 [25 題方案](docs/ASSESSMENT_V6_SPEC.md)
+v7 的 M0、M1、A1、A2 各為三題取二，M2 為四題取三，M3、M4、A3、A4 各一道客觀題答對通過，兩軸各自逐階累積。v6 的基礎容錯門檻保留，原高階參考題在 v7 參與角色定位。歷版 v6 採 16 道客觀題判級、4 道高階客觀參考題與 2 道自評分開呈現，線上上限 M2／A2；歷版結果按原版本解讀。結果列出各階答對題數、通過門檻、前階限制與待回顧的題目。自評逐項呈現所選的實際工作經驗。原題文字與選項見 [v6 審題本](docs/QUESTIONS_V6_ANSWER_KEY.md)，v7 的完整角色規則與解析依 [v7 規格](docs/ASSESSMENT_V7_SPEC.md)驗收
 
 可配置的條件為客觀題最低答對數 `min_correct` 與經驗自評允許選項 `answer_in`，各級逐項累積。兩軸各自設定可用作答證據數；前級缺口會停止該軸後續級別判定。`unknown` 為有效答案，證據數依私有選項的 `evidence` 設定計算
 
@@ -69,13 +69,15 @@ D1 保存 quiz_version、question、submission、answer。提交識別碼由客�
 
 後台完成數以本版本有效完成紀錄為分母；矩陣另列可定位與矩陣外樣本數。客觀題答對率與經驗自評選項分布分別呈現。CSV 採 UTF-8 BOM、固定欄位與引號跳脫，資料包含匿名識別碼、題庫／規則版本、時間、背景、原始選項與判定結果；原始答案欄位統一使用 `answer_<question_id>`，欄名保持唯一
 
+提交回應在保存成功後另附 `review`，回顧資料依題庫版本產生，已保存的結果保持原樣，合法重試會回傳同版結果與回顧
+
 結果頁自動顯示難度回饋視窗，1 星最簡單、5 星最困難，可略過或由結果頁再次開啟。每次完成測驗保存第一筆有效回饋及時間，重試會回傳已保存內容。同一次瀏覽作業會記住已填寫或略過狀態。匿名 CSV 最後兩欄為 `difficulty_rating`、`difficulty_rated_at`，略過時保留空值。本機以 `0007_difficulty_feedback.sql` 建立回饋表
 
 圖卡於瀏覽器產生 1200×630 PNG，內容為雙軸定位、版本與測試告知。分享功能提供測驗首頁網址
 
 ## 線上測試版
 
-測試版使用 `wrangler.beta.jsonc` 與獨立的 `marketing-quiz-beta` D1，維持 `APP_ENV=development` 及 `dev-2027-v6`。本機開發沿用 `wrangler.jsonc`
+測試版使用 `wrangler.beta.jsonc` 與獨立的 `marketing-quiz-beta` D1，維持 `APP_ENV=development` 及 `dev-2027-v7`。本機開發沿用 `wrangler.jsonc`
 
 ThinkWithBlack 測試站網址為 `https://quiz.thinkwithblack.com/`，由同一個 Worker 的 Custom Domain 提供服務。研究後台為 `https://quiz.thinkwithblack.com/admin`，原 workers.dev 入口持續可用
 

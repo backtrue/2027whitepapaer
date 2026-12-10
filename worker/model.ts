@@ -2,6 +2,7 @@ import type { Axis, PublicQuestion } from "../shared/types";
 export type PrivateQuestion = Omit<PublicQuestion, "options"> & {
   options: { option_id: string; text: string; evidence?: boolean }[];
   correct_option_id?: string;
+  explanation?: string;
 };
 export type Condition =
   | { kind: "min_correct"; question_ids: string[]; count: number }
