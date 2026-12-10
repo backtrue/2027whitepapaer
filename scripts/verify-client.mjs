@@ -10,8 +10,12 @@ const content = files("dist/client")
 const tokens = [".dev.vars", ".dev.vars.beta"]
   .filter(existsSync)
   .flatMap((file) => {
-    const token = readFileSync(file, "utf8").match(/^ADMIN_TOKEN=(.+)$/m)?.[1];
-    return token ? [token] : [];
+    return Array.from(
+      readFileSync(file, "utf8").matchAll(
+        /^(?:ADMIN_TOKEN|ADMIN_SESSION_SECRET|GOOGLE_CLIENT_SECRET)=(.+)$/gm,
+      ),
+      (match) => match[1],
+    );
   });
 for (const secret of [
   "correct_option_id",
@@ -22,4 +26,4 @@ for (const secret of [
 ]) {
   if (content.includes(secret)) throw new Error("公開建置包含伺服器專用內容");
 }
-console.log("PASS：公開建置的內容已通過正解、評分規則與管理金鑰檢查");
+console.log("PASS：公開建置的內容已通過正解、評分規則與登入密鑰檢查");

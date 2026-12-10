@@ -1,1 +1,4 @@
-ADMIN_TOKEN=replace-with-a-random-local-token-at-least-32-characters
+ADMIN_ORIGIN=http://127.0.0.1:5173
+ADMIN_SESSION_SECRET=replace-with-an-independent-random-secret-at-least-32-characters
+GOOGLE_CLIENT_ID=replace-with-google-web-client-id
+GOOGLE_CLIENT_SECRET=replace-with-google-web-client-secret

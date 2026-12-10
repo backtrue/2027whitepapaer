@@ -1,3 +1,4 @@
+import { adminTestEnv, adminTestHeaders } from "./auth-helpers";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
@@ -144,7 +145,7 @@ describe("v4 實際設定、migration 與資料流程", () => {
       script,
       compatibilityDate: "2026-12-06",
       d1Databases: ["DB"],
-      bindings: { ...vars, ADMIN_TOKEN: token },
+      bindings: { ...vars, ...adminTestEnv(token) },
     });
   const oldInput = {
     submission_id: crypto.randomUUID(),
@@ -161,7 +162,7 @@ describe("v4 實際設定、migration 與資料流程", () => {
     (await (
       await mf.dispatchFetch(
         `http://localhost/api/admin/statistics?version=${version}`,
-        { headers: { Authorization: `Bearer ${token}` } },
+        { headers: await adminTestHeaders(token) },
       )
     ).json()) as Statistics;
   beforeAll(async () => {
@@ -291,7 +292,7 @@ describe("v4 實際設定、migration 與資料流程", () => {
     expect((await stats(previous.version_id)).total).toBe(1);
     const response = await mf.dispatchFetch(
       `http://localhost/api/admin/export.csv?version=${quiz.version_id}`,
-      { headers: { Authorization: `Bearer ${token}` } },
+      { headers: await adminTestHeaders(token) },
     );
     expect(response.status).toBe(200);
     const csv = await response.text();

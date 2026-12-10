@@ -1,3 +1,4 @@
+import { adminTestEnv, adminTestHeaders } from "./auth-helpers";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync, readdirSync } from "node:fs";
@@ -45,9 +46,9 @@ const post = (body: unknown) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-const admin = (path: string) =>
+const admin = async (path: string) =>
   mf.dispatchFetch(base + "/api/admin/" + path, {
-    headers: { Authorization: "Bearer " + token },
+    headers: await adminTestHeaders(token),
   });
 beforeAll(async () => {
   const script = (
@@ -68,7 +69,7 @@ beforeAll(async () => {
       bindings: {
         ...config.vars,
         ACTIVE_QUIZ_VERSION: quiz.version_id,
-        ADMIN_TOKEN: token,
+        ...adminTestEnv(token),
       },
     }),
   );

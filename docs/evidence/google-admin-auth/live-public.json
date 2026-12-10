@@ -1,0 +1,78 @@
+{
+  "checks": [
+    {
+      "path": "/api/admin/versions",
+      "mode": "anonymous",
+      "status": 401,
+      "noStore": "no-store"
+    },
+    {
+      "path": "/api/admin/versions",
+      "mode": "legacy-bearer",
+      "status": 401,
+      "noStore": "no-store"
+    },
+    {
+      "path": "/api/admin/versions",
+      "mode": "forged-identity",
+      "status": 401,
+      "noStore": "no-store"
+    },
+    {
+      "path": "/api/admin/statistics",
+      "mode": "anonymous",
+      "status": 401,
+      "noStore": "no-store"
+    },
+    {
+      "path": "/api/admin/statistics",
+      "mode": "legacy-bearer",
+      "status": 401,
+      "noStore": "no-store"
+    },
+    {
+      "path": "/api/admin/statistics",
+      "mode": "forged-identity",
+      "status": 401,
+      "noStore": "no-store"
+    },
+    {
+      "path": "/api/admin/export.csv",
+      "mode": "anonymous",
+      "status": 401,
+      "noStore": "no-store"
+    },
+    {
+      "path": "/api/admin/export.csv",
+      "mode": "legacy-bearer",
+      "status": 401,
+      "noStore": "no-store"
+    },
+    {
+      "path": "/api/admin/export.csv",
+      "mode": "forged-identity",
+      "status": 401,
+      "noStore": "no-store"
+    }
+  ],
+  "quiz": {
+    "status": 200,
+    "version": "dev-2027-v6",
+    "development": true,
+    "count": 25,
+    "robots": "noindex, nofollow"
+  },
+  "login": {
+    "status": 302,
+    "provider": "https://accounts.google.com",
+    "callback": "https://quiz.thinkwithblack.com/api/auth/google/callback",
+    "scope": "openid email",
+    "cookieFlags": " Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600",
+    "pkce": "S256"
+  },
+  "legacyOrigin": {
+    "adminStatus": 302,
+    "adminLocation": "https://quiz.thinkwithblack.com/admin",
+    "apiStatus": 401
+  }
+}

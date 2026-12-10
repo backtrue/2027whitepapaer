@@ -12,13 +12,13 @@ import type {
 } from "./model";
 import { calculateStatistics, exportCsv, type RawRecord } from "./statistics";
 import type { Answer, DifficultyRating, Receipt } from "../shared/types";
+import { adminAuth, requireAdmin, type AuthEnv } from "./auth";
 
-export interface Env {
+export interface Env extends AuthEnv {
   DB: D1Database;
   ASSETS?: Fetcher;
   APP_ENV: string;
   ACTIVE_QUIZ_VERSION: string;
-  ADMIN_TOKEN?: string;
 }
 const json = (value: unknown, status = 200) => Response.json(value, { status });
 async function definition(
@@ -74,17 +74,6 @@ const digest = async (text: string) =>
   ]
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
-async function authorized(request: Request, env: Env) {
-  if (!env.ADMIN_TOKEN || env.ADMIN_TOKEN.length < 32)
-    throw new InputError("管理金鑰待設定", 503);
-  const supplied = request.headers.get("Authorization") ?? "";
-  const a = await digest(supplied),
-    b = await digest(`Bearer ${env.ADMIN_TOKEN}`);
-  let mismatch = 0;
-  for (let i = 0; i < a.length; i++)
-    mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  if (mismatch) throw new InputError("請輸入有效的管理金鑰", 401);
-}
 async function rawRecords(
   db: D1Database,
   version: string,
@@ -161,6 +150,8 @@ async function readJson(request: Request): Promise<unknown> {
 
 async function api(request: Request, env: Env): Promise<Response> {
   const path = new URL(request.url).pathname;
+  const auth = await adminAuth(request, env);
+  if (auth) return auth;
   if (path === "/api/quiz" && request.method === "GET") {
     const quiz = await definition(env.DB, env.ACTIVE_QUIZ_VERSION);
     if (!quiz || !available(quiz, env))
@@ -309,7 +300,7 @@ async function api(request: Request, env: Env): Promise<Response> {
     return json(saved);
   }
   if (path.startsWith("/api/admin/")) {
-    await authorized(request, env);
+    await requireAdmin(request, env);
     if (request.method !== "GET") throw new InputError("請使用 GET 查詢", 405);
     if (path === "/api/admin/versions") {
       const { results } = await env.DB.prepare(
@@ -339,11 +330,18 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     let response: Response;
     try {
-      response = new URL(request.url).pathname.startsWith("/api/")
-        ? await api(request, env)
-        : env.ASSETS
-          ? await env.ASSETS.fetch(request)
-          : new Response("Not found", { status: 404 });
+      if (
+        new URL(request.url).pathname === "/admin" &&
+        env.ADMIN_ORIGIN &&
+        new URL(request.url).origin !== env.ADMIN_ORIGIN
+      )
+        response = Response.redirect(env.ADMIN_ORIGIN + "/admin", 302);
+      else
+        response = new URL(request.url).pathname.startsWith("/api/")
+          ? await api(request, env)
+          : env.ASSETS
+            ? await env.ASSETS.fetch(request)
+            : new Response("Not found", { status: 404 });
     } catch (error) {
       response =
         error instanceof InputError

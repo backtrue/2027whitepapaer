@@ -1,3 +1,4 @@
+import { adminTestEnv, adminTestHeaders } from "./auth-helpers";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import { build } from "esbuild";
@@ -11,7 +12,7 @@ import handler from "../worker/index";
 let mf: Miniflare;
 let db: D1Database;
 const token = "test-only-admin-token-at-least-32-characters";
-const auth = { Authorization: `Bearer ${token}` };
+const auth = await adminTestHeaders(token);
 const payload = () => ({
   submission_id: crypto.randomUUID(),
   version_id: "dev-2027-v1",
@@ -43,7 +44,7 @@ beforeAll(async () => {
       bindings: {
         APP_ENV: "development",
         ACTIVE_QUIZ_VERSION: "dev-2027-v1",
-        ADMIN_TOKEN: token,
+        ...adminTestEnv(token),
       },
     }),
   );
@@ -81,6 +82,9 @@ describe("Workers / D1 整合", () => {
   ])("管理資料須經授權 %s", async (path) => {
     expect((await get(path)).status).toBe(401);
     expect((await get(path, { Authorization: "Bearer wrong" })).status).toBe(
+      401,
+    );
+    expect((await get(path, { Authorization: `Bearer ${token}` })).status).toBe(
       401,
     );
   });
@@ -339,7 +343,7 @@ describe("Workers / D1 整合", () => {
         bindings: {
           APP_ENV: "development",
           ACTIVE_QUIZ_VERSION: "dev-2027-v2",
-          ADMIN_TOKEN: token,
+          ...adminTestEnv(token),
         },
       }),
     );
@@ -376,7 +380,7 @@ describe("Workers / D1 整合", () => {
         bindings: {
           APP_ENV: "production",
           ACTIVE_QUIZ_VERSION: "dev-2027-v1",
-          ADMIN_TOKEN: token,
+          ...adminTestEnv(token),
         },
       }),
     );

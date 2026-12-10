@@ -924,9 +924,36 @@ function Dist({ data, total }: { data: Distribution; total: number }) {
     </div>
   );
 }
+export function GoogleAdminLogin({
+  error = "",
+  checking = false,
+}: { error?: string; checking?: boolean } = {}) {
+  return (
+    <main id="main" className="admin-login">
+      <div className="lock-icon">
+        <LockKeyhole size={30} />
+      </div>
+      <h1>研究統計後台</h1>
+      <p>使用 Google 帳號登入，僅限 backtrue@gmail.com 存取</p>
+      {checking ? (
+        <p role="status">正在確認登入狀態</p>
+      ) : (
+        <a className="primary" href="/api/auth/google/start">
+          使用 Google 登入
+          <ArrowRight size={18} />
+        </a>
+      )}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+    </main>
+  );
+}
 function Admin() {
-  const [input, setInput] = useState(""),
-    [token, setToken] = useState(""),
+  const [user, setUser] = useState<{ email: string } | null>(null),
+    [checking, setChecking] = useState(true),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const [versions, setVersions] = useState<
@@ -939,39 +966,56 @@ function Admin() {
     >([]),
     [version, setVersion] = useState(""),
     [stats, setStats] = useState<Statistics | null>(null);
-  const headers = (key: string) => ({ Authorization: `Bearer ${key}` });
-  const login = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      const vs = await requestJson<typeof versions>("/api/admin/versions", {
-        headers: headers(input),
-      });
-      setVersions(vs);
-      setToken(input);
-      setInput("");
-      setVersion(
-        vs.find((v) => v.status === "development" || v.status === "published")
-          ?.version_id ??
-          vs[0]?.version_id ??
-          "",
-      );
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
   useEffect(() => {
-    if (!token || !version) return;
+    let active = true;
+    const load = async () => {
+      try {
+        const session = await fetch("/api/auth/session");
+        if (session.status === 401 || session.status === 403) {
+          const reason = new URLSearchParams(location.search).get("login");
+          if (active && reason)
+            setError(
+              reason === "denied"
+                ? "此帳號的後台存取權限受限，請使用 backtrue@gmail.com 登入"
+                : "登入驗證未完成，請重新使用 Google 登入",
+            );
+          return;
+        }
+        const identity = (await session.json()) as {
+          email?: string;
+          error?: string;
+        };
+        if (!session.ok)
+          throw new Error(identity.error ?? "Google 登入暫時未完成");
+        const vs = await requestJson<typeof versions>("/api/admin/versions");
+        if (!active) return;
+        setUser({ email: identity.email! });
+        setVersions(vs);
+        setVersion(
+          vs.find((v) => v.status === "development" || v.status === "published")
+            ?.version_id ??
+            vs[0]?.version_id ??
+            "",
+        );
+      } catch (e) {
+        if (active) setError((e as Error).message);
+      } finally {
+        if (active) setChecking(false);
+      }
+    };
+    void load();
+    return () => {
+      active = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!user || !version) return;
     let active = true;
     setBusy(true);
     setStats(null);
     setError("");
     requestJson<Statistics>(
       `/api/admin/statistics?version=${encodeURIComponent(version)}`,
-      { headers: headers(token) },
     )
       .then((s) => {
         if (active) setStats(s);
@@ -985,14 +1029,13 @@ function Admin() {
     return () => {
       active = false;
     };
-  }, [token, version]);
+  }, [user, version]);
   const exportData = async () => {
     setError("");
     setBusy(true);
     try {
       const r = await fetch(
         `/api/admin/export.csv?version=${encodeURIComponent(version)}`,
-        { headers: headers(token) },
       );
       if (!r.ok) {
         const value = (await r.json()) as { error: string };
@@ -1005,36 +1048,7 @@ function Admin() {
       setBusy(false);
     }
   };
-  if (!token)
-    return (
-      <main id="main" className="admin-login">
-        <div className="lock-icon">
-          <LockKeyhole size={30} />
-        </div>
-        <h1>研究統計後台</h1>
-        <p>輸入管理金鑰，查看匿名作答統計</p>
-        <form onSubmit={login}>
-          <label htmlFor="admin-key">管理金鑰</label>
-          <input
-            id="admin-key"
-            type="password"
-            autoComplete="off"
-            required
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-          />
-          {error && (
-            <p role="alert" className="error">
-              {error}
-            </p>
-          )}
-          <button className="primary" disabled={busy}>
-            {busy ? "驗證中" : "開啟研究後台"}
-            <ArrowRight size={18} />
-          </button>
-        </form>
-      </main>
-    );
+  if (!user) return <GoogleAdminLogin error={error} checking={checking} />;
   return (
     <main id="main" className="admin-main">
       <div className="admin-heading">
@@ -1044,10 +1058,20 @@ function Admin() {
         </div>
         <button
           className="secondary"
-          onClick={() => {
-            setToken("");
-            setStats(null);
-            setVersions([]);
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            setError("");
+            try {
+              await requestJson("/api/auth/logout", { method: "POST" });
+              setUser(null);
+              setStats(null);
+              setVersions([]);
+            } catch (e) {
+              setError((e as Error).message);
+            } finally {
+              setBusy(false);
+            }
           }}
         >
           登出

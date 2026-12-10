@@ -1,3 +1,4 @@
+import { adminTestEnv, adminTestHeaders } from "./auth-helpers";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { build } from "esbuild";
@@ -148,7 +149,7 @@ describe("v3 migration 與實際環境設定", () => {
       script,
       compatibilityDate: "2026-12-06",
       d1Databases: ["DB"],
-      bindings: { ...vars, ADMIN_TOKEN: token },
+      bindings: { ...vars, ...adminTestEnv(token) },
     });
   const post = (body: unknown) =>
     mf.dispatchFetch("http://localhost/api/submissions", {
@@ -160,7 +161,7 @@ describe("v3 migration 與實際環境設定", () => {
     (await (
       await mf.dispatchFetch(
         `http://localhost/api/admin/statistics?version=${version}`,
-        { headers: { Authorization: `Bearer ${token}` } },
+        { headers: await adminTestHeaders(token) },
       )
     ).json()) as Statistics;
   beforeAll(async () => {

@@ -1,3 +1,4 @@
+import { adminTestEnv, adminTestHeaders } from "./auth-helpers";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -64,9 +65,9 @@ const post = (payload: unknown) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-const admin = (path: string) =>
+const admin = async (path: string) =>
   mf.dispatchFetch("http://localhost/api/admin/" + path, {
-    headers: { Authorization: "Bearer " + token },
+    headers: await adminTestHeaders(token),
   });
 beforeAll(async () => {
   const script = (
@@ -87,7 +88,7 @@ beforeAll(async () => {
       bindings: {
         ...config.vars,
         ACTIVE_QUIZ_VERSION: version,
-        ADMIN_TOKEN: token,
+        ...adminTestEnv(token),
       },
     });
   mf = new Miniflare(options(old.version_id));

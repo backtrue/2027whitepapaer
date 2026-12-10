@@ -18,7 +18,7 @@ npm run dev
 
 研究後台：<http://127.0.0.1:5173/admin>
 
-`setup:local` 會建立本機專用隨機管理金鑰於 `.dev.vars`，並套用本機 D1 migrations。管理金鑰貼入後台表單後，僅保留在當次頁面記憶體。重新整理後重新授權
+`setup:local` 會建立獨立的登入簽章密鑰於 `.dev.vars`，並套用本機 D1 migrations。依 `.dev.vars.example` 補入 Google 網頁用戶端 ID 與密鑰，並在該用戶端登記 `http://127.0.0.1:5173/api/auth/google/callback`。本機後台也透過 Google 驗證 `backtrue@gmail.com`
 
 本機 D1 資料位於 `.wrangler/state/v3/d1`；測試採獨立暫存 D1，與開發預覽資料各自保存
 
@@ -59,11 +59,11 @@ v6 的 M0、M1、A1、A2 各為三題取二，M2 為四題取三，逐階通過�
 | GET /api/quiz | 目前可作答題庫，回傳明確允許的公開欄位 |
 | POST /api/submissions | 驗證完整作答、伺服器評分、原子式保存及冪等重試 |
 | POST /api/submissions/:id/difficulty | 驗證本次完成紀錄並保存一筆 1～5 星難度回饋 |
-| GET /api/admin/versions | 金鑰授權後列出版本 |
+| GET /api/admin/versions | Google 管理者登入後列出版本 |
 | GET /api/admin/statistics?version=… | 按原始答案與該版本規則重算統計 |
 | GET /api/admin/export.csv?version=… | 匯出同版本匿名原始作答 |
 
-管理 API 採 `Authorization: Bearer <ADMIN_TOKEN>`，所有 API 回應使用 `Cache-Control: no-store`
+管理 API 採 Google 登入後的 HttpOnly 簽章 Cookie，伺服器逐次驗證有效期限及唯一管理者 `backtrue@gmail.com`。登入驗證包含 Google 簽章、簽發者、用戶端、電子郵件已驗證狀態與 nonce。工作階段最長一小時，可由後台登出；所有 API 回應使用 `Cache-Control: no-store`
 
 D1 保存 quiz_version、question、submission、answer。提交識別碼由客戶端隨機產生，與裝置、IP 及個資各自獨立；內部 payload_hash 由版本、匿名提交識別碼與答案計算，專供冪等一致性檢查。紀錄透過 D1 batch 在同一交易中保存，重送相同內容會回傳原結果，相同 ID 搭配不同內容則回應 409
 
@@ -84,7 +84,7 @@ npm run db:migrate:beta
 npm run deploy:beta
 ```
 
-管理金鑰以 `wrangler secret put ADMIN_TOKEN --config wrangler.beta.jsonc` 設定。對應本機管理金鑰保存在已忽略的 `.dev.vars.beta`，正式發布由作者另行確認
+Google 網頁用戶端回呼網址為 `https://quiz.thinkwithblack.com/api/auth/google/callback`，僅要求 `openid email`。`GOOGLE_CLIENT_ID` 設於 beta vars，`GOOGLE_CLIENT_SECRET` 與獨立隨機 `ADMIN_SESSION_SECRET` 透過 `wrangler secret put <名稱> --config wrangler.beta.jsonc` 保存。範例值見 `.dev.vars.example`，本機密鑰檔由 Git 忽略。後台統一從 ThinkWithBlack 網址登入，原 workers.dev 的管理 API 也逐次驗證帳號與網域。實作與驗收範圍見 [Google 後台登入規格](docs/GOOGLE_ADMIN_AUTH_SPEC.md)，正式發布由作者另行確認
 
 首頁與作答第一題前呈現匿名資料告知。測試紀錄保存至管理者確認結束測試，之後由管理者決定刪除安排，依[本次核准範圍](docs/BETA_DEPLOYMENT_SPEC.md)執行
 

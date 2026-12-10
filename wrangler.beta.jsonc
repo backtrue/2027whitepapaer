@@ -9,8 +9,8 @@
   "routes": [
     {
       "pattern": "quiz.thinkwithblack.com",
-      "custom_domain": true
-    }
+      "custom_domain": true,
+    },
   ],
   "assets": {
     "binding": "ASSETS",
@@ -21,6 +21,8 @@
   "vars": {
     "APP_ENV": "development",
     "ACTIVE_QUIZ_VERSION": "dev-2027-v6",
+    "ADMIN_ORIGIN": "https://quiz.thinkwithblack.com",
+    "GOOGLE_CLIENT_ID": "681427332321-b8j9oomvafgjpj11e29o65n56e8asjq5.apps.googleusercontent.com",
   },
   "d1_databases": [
     {

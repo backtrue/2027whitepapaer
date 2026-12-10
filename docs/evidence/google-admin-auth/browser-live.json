@@ -1,0 +1,29 @@
+{
+  "google_console": {
+    "project": "thinkwithblack-quiz-2027",
+    "client": "2027 Quiz Admin Beta",
+    "type": "web",
+    "redirect_uri": "https://quiz.thinkwithblack.com/api/auth/google/callback",
+    "status": "testing",
+    "test_users": [
+      "backtrue@gmail.com"
+    ]
+  },
+  "browser_checks": {
+    "entry": "https://quiz.thinkwithblack.com/admin",
+    "real_google_account": "backtrue@gmail.com",
+    "requested_information": [
+      "email"
+    ],
+    "callback_result": "/admin",
+    "dashboard": "匿名作答總覽",
+    "version": "dev-2027-v6",
+    "rules_version": "dev-rules-v6",
+    "export_button_clicked": true,
+    "export_error_messages": [],
+    "logout_returned_to_google_login": true,
+    "reload_after_logout_requires_google_login": true,
+    "development_badge": true
+  },
+  "csv_validation_scope": "本次瀏覽器驗證匯出按鈕完成、後台保留且無錯誤；CSV內容與API權限另由既有整合測試驗證"
+}
