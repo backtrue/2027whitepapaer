@@ -13,7 +13,6 @@ import {
   ShieldCheck,
   Sparkles,
   Star,
-  X,
 } from "lucide-react";
 import type {
   PublicQuiz,
@@ -43,6 +42,13 @@ import { levelTitle, resolveRoleRoute } from "./roles";
 import { QuestionPrompt } from "./QuestionPrompt";
 import { ResearchNotice } from "./ResearchNotice";
 import { AnswerReview } from "./AnswerReview";
+import {
+  personalResultPath,
+  personalResultUrl,
+  sharePersonalResult,
+} from "./result-sharing";
+import { SharedResult } from "./SharedResult";
+import { ResearchPage } from "./ResearchPage";
 
 const DRAFT_KEY = "marketing-quiz-draft",
   RESULT_KEY = "marketing-quiz-result";
@@ -92,7 +98,22 @@ export function App() {
     readSession(RESULT_KEY),
   );
   const roleRoute = resolveRoleRoute(path);
-  const needsQuiz = path !== "/admin" && roleRoute === null;
+  const needsQuiz =
+    !["/admin", "/share", "/share/", "/research", "/research/"].includes(
+      path,
+    ) && roleRoute === null;
+  useEffect(() => {
+    if (
+      path === "/result" &&
+      (!receipt ||
+        (quiz &&
+          (receipt.result.version_id !== quiz.version_id ||
+            receipt.result.rules_version !== quiz.rules_version)))
+    ) {
+      history.replaceState(null, "", "/");
+      setPath("/");
+    }
+  }, [path, receipt, quiz]);
   useEffect(() => {
     const onPop = () => setPath(location.pathname);
     window.addEventListener("popstate", onPop);
@@ -123,7 +144,18 @@ export function App() {
   };
   return (
     <>
-      <a className="skip" href="#main">
+      <a
+        className="skip"
+        href="#main"
+        onClick={(event) => {
+          if (path === "/share" || path === "/share/") {
+            event.preventDefault();
+            const main = document.getElementById("main");
+            main?.focus();
+            main?.scrollIntoView();
+          }
+        }}
+      >
         跳至主要內容
       </a>
       <header className="site-header">
@@ -154,6 +186,10 @@ export function App() {
         ) : (
           <RoleMissing />
         )
+      ) : path === "/share" || path === "/share/" ? (
+        <SharedResult />
+      ) : path === "/research" || path === "/research/" ? (
+        <ResearchPage />
       ) : path === "/admin" ? (
         <Admin />
       ) : path === "/quiz" ? (
@@ -178,6 +214,7 @@ export function App() {
         <a href="/roles" className="footer-role-link">
           角色圖鑑
         </a>
+        <a href="/research">研究說明</a>
         <a href="/admin">研究後台</a>
       </footer>
     </>
@@ -558,7 +595,7 @@ export function Quiz({
     </main>
   );
 }
-function DifficultyFeedback({ receipt }: { receipt: Receipt }) {
+export function DifficultyFeedback({ receipt }: { receipt: Receipt }) {
   const sessionKey = `marketing-quiz-difficulty-${receipt.submission_id}`;
   const [feedback, setFeedback] = useState<
     DifficultyRating | "dismissed" | null
@@ -567,13 +604,6 @@ function DifficultyFeedback({ receipt }: { receipt: Receipt }) {
   const [rating, setRating] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const element = dialog.current;
-    if (open) element?.showModal();
-    else element?.close();
-    return () => element?.close();
-  }, [open]);
   const dismiss = () => {
     storeSession(sessionKey, "dismissed");
     setFeedback("dismissed");
@@ -607,92 +637,74 @@ function DifficultyFeedback({ receipt }: { receipt: Receipt }) {
     }
   };
   return (
-    <>
-      <div className="difficulty-status" role="status">
-        {feedback && feedback !== "dismissed" ? (
-          <p>難度回饋已記錄，謝謝你的 {feedback.rating} 星評分</p>
-        ) : (
-          <button className="text-button" onClick={() => setOpen(true)}>
-            回饋題目難度
-          </button>
-        )}
-      </div>
-      <dialog
-        className="difficulty-dialog"
-        ref={dialog}
-        aria-labelledby="difficulty-title"
-        aria-describedby="difficulty-description"
-        onCancel={(event) => {
-          event.preventDefault();
-          if (!busy) dismiss();
-        }}
-      >
-        <button
-          className="difficulty-close"
-          aria-label="略過難度回饋"
-          onClick={dismiss}
-          disabled={busy}
-        >
-          <X size={20} />
-        </button>
-        <h2 id="difficulty-title">這次的題目有多難？</h2>
-        <p id="difficulty-description">從簡單到困難，請給這次測驗 1～5 顆星</p>
-        <form onSubmit={submit}>
-          <fieldset disabled={busy}>
-            <legend className="sr-only">題目難度評分</legend>
-            <div className="difficulty-stars">
-              {[1, 2, 3, 4, 5].map((value) => (
-                <label key={value}>
-                  <input
-                    type="radio"
-                    name="difficulty"
-                    value={value}
-                    checked={rating === value}
-                    onChange={() => setRating(value)}
-                    aria-label={`${value} 星${value === 1 ? "，最簡單" : value === 5 ? "，最困難" : ""}`}
-                    required
-                  />
-                  <Star
-                    size={36}
-                    fill={rating >= value ? "currentColor" : "none"}
-                    aria-hidden="true"
-                  />
-                  <span>{value}</span>
-                </label>
-              ))}
-            </div>
-            <div className="difficulty-scale">
-              <span>1 星 最簡單</span>
-              <span>5 星 最困難</span>
-            </div>
-          </fieldset>
-          <p className="difficulty-selection" aria-live="polite">
-            {rating ? `已選擇 ${rating} 顆星` : "請選擇星數"}
-          </p>
-          <p className="difficulty-note">
-            自由填答，回饋會和本次匿名作答一起保存
-          </p>
-          {error && (
-            <p role="alert" className="error">
-              {error}
+    <section className="difficulty-panel" aria-labelledby="difficulty-title">
+      <h2 id="difficulty-title">這次的題目有多難？</h2>
+      {feedback && feedback !== "dismissed" ? (
+        <p role="status">難度回饋已記錄，謝謝你的 {feedback.rating} 星評分</p>
+      ) : open ? (
+        <>
+          <p>從簡單到困難，請給這次測驗 1～5 顆星</p>
+          <form onSubmit={submit}>
+            <fieldset disabled={busy}>
+              <legend className="sr-only">題目難度評分</legend>
+              <div className="difficulty-stars">
+                {[1, 2, 3, 4, 5].map((value) => (
+                  <label key={value}>
+                    <input
+                      type="radio"
+                      name="difficulty"
+                      value={value}
+                      checked={rating === value}
+                      onChange={() => setRating(value)}
+                      aria-label={`${value} 星${value === 1 ? "，最簡單" : value === 5 ? "，最困難" : ""}`}
+                      required
+                    />
+                    <Star
+                      size={36}
+                      fill={rating >= value ? "currentColor" : "none"}
+                      aria-hidden="true"
+                    />
+                    <span>{value}</span>
+                  </label>
+                ))}
+              </div>
+              <div className="difficulty-scale">
+                <span>1 星 最簡單</span>
+                <span>5 星 最困難</span>
+              </div>
+            </fieldset>
+            <p className="difficulty-selection" aria-live="polite">
+              {rating ? `已選擇 ${rating} 顆星` : "請選擇星數"}
             </p>
-          )}
-          <div className="difficulty-actions">
-            <button
-              type="button"
-              className="text-button"
-              onClick={dismiss}
-              disabled={busy}
-            >
-              先看結果
-            </button>
-            <button className="primary" disabled={!rating || busy}>
-              {busy ? "記錄中" : "送出評分"}
-            </button>
-          </div>
-        </form>
-      </dialog>
-    </>
+            <p className="difficulty-note">
+              自由填答，回饋會和本次匿名作答一起保存
+            </p>
+            {error && (
+              <p role="alert" className="error">
+                {error}
+              </p>
+            )}
+            <div className="difficulty-actions">
+              <button
+                type="button"
+                className="text-button"
+                onClick={dismiss}
+                disabled={busy}
+              >
+                稍後再填
+              </button>
+              <button className="primary" disabled={!rating || busy}>
+                {busy ? "記錄中" : "送出評分"}
+              </button>
+            </div>
+          </form>
+        </>
+      ) : (
+        <button className="text-button" onClick={() => setOpen(true)}>
+          回饋題目難度
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -721,21 +733,16 @@ export function Result({
       setBusy(false);
     }
   };
+  const sharePath = personalResultPath(result);
   const share = async () => {
-    const url = `${location.origin}/`;
     try {
-      if (navigator.share)
-        await navigator.share({
-          title: "2027 行銷人戰力測驗",
-          text: "一起探索行銷專業與 AI 工作能力",
-          url,
-        });
-      else {
-        await navigator.clipboard.writeText(url);
-        setMessage("測驗首頁連結已複製");
-      }
+      const shared = await sharePersonalResult(result, location.origin);
+      if (shared.method === "clipboard") setMessage("個人結果連結已複製");
     } catch (e) {
-      if ((e as Error).name !== "AbortError") setMessage(`測驗首頁：${url}`);
+      if ((e as Error).name !== "AbortError")
+        setMessage(
+          `個人結果連結：${personalResultUrl(result, location.origin)}`,
+        );
     }
   };
   return (
@@ -765,7 +772,6 @@ export function Result({
           </a>
         ) : null}
       </section>
-      <DifficultyFeedback key={receipt.submission_id} receipt={receipt} />
       <ResultRoleSummary result={result} />
       <div className="result-axes">
         {(["M", "A"] as const).map((axis) => (
@@ -909,7 +915,7 @@ export function Result({
       </section>
       <section className="share-section">
         <h2>把這次探索留下來</h2>
-        <p>下載雙軸測試圖卡，也能邀請朋友從首頁開始測驗</p>
+        <p>分享你的角色與雙軸定位，也能下載圖卡留存</p>
         <div className="share-actions">
           <button className="primary" disabled={busy} onClick={card}>
             <Download size={18} />
@@ -917,9 +923,17 @@ export function Result({
           </button>
           <button className="secondary" onClick={share}>
             <Share2 size={18} />
-            分享測驗入口
+            分享我的結果
           </button>
         </div>
+        <a
+          className="personal-result-link"
+          href={sharePath}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          預覽個人結果分享頁
+        </a>
         <p role="status" className="status-text">
           {message}
         </p>
@@ -927,6 +941,7 @@ export function Result({
           重新作答
         </button>
       </section>
+      <DifficultyFeedback key={receipt.submission_id} receipt={receipt} />
       <p className="result-disclaimer">
         本結果依本次作答產生，實際職能、職級與認證需搭配工作成果評估
         <br />
@@ -964,7 +979,7 @@ export function GoogleAdminLogin({
         <LockKeyhole size={30} />
       </div>
       <h1>研究統計後台</h1>
-      <p>使用 Google 帳號登入，僅限 backtrue@gmail.com 存取</p>
+      <p>使用已授權的 Google 帳號登入</p>
       {checking ? (
         <p role="status">正在確認登入狀態</p>
       ) : (
@@ -1006,7 +1021,7 @@ function Admin() {
           if (active && reason)
             setError(
               reason === "denied"
-                ? "此帳號的後台存取權限受限，請使用 backtrue@gmail.com 登入"
+                ? "請使用已授權的 Google 帳號登入研究後台"
                 : "登入驗證未完成，請重新使用 Google 登入",
             );
           return;

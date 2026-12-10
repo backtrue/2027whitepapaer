@@ -1,0 +1,67 @@
+{
+  "checked_at": "2026-12-10T10:42:18.368Z",
+  "base": "https://quiz.thinkwithblack.com",
+  "pages": [
+    {
+      "path": "/",
+      "status": 200,
+      "bundle_matches": true,
+      "noindex": true,
+      "owner_email_exposed": false
+    },
+    {
+      "path": "/admin",
+      "status": 200,
+      "bundle_matches": true,
+      "noindex": true,
+      "owner_email_exposed": false
+    },
+    {
+      "path": "/research",
+      "status": 200,
+      "bundle_matches": true,
+      "noindex": true,
+      "owner_email_exposed": false
+    },
+    {
+      "path": "/share",
+      "status": 200,
+      "bundle_matches": true,
+      "noindex": true,
+      "owner_email_exposed": false
+    }
+  ],
+  "client": {
+    "path": "/assets/index-ChfI7Ua1.js",
+    "status": 200,
+    "bytes": 293002,
+    "sha256": "30242eac388e8ec88e8b928bbc33a525025666234a1f14a0627eda8e90a8aca7",
+    "matches_local": true,
+    "owner_email_exposed": false
+  },
+  "quiz": {
+    "status": 200,
+    "version_id": "dev-2027-v7",
+    "rules_version": "dev-rules-v7",
+    "development": true,
+    "question_count": 25,
+    "contains_correct_answers": false,
+    "contains_explanation": false
+  },
+  "google_redirect": {
+    "status": 302,
+    "host": "accounts.google.com",
+    "has_login_hint": false,
+    "owner_email_exposed": false
+  },
+  "unauthenticated_admin_status": 401,
+  "portrait": {
+    "path": "/assets/M4A4-CdB0iVdl.webp",
+    "status": 200,
+    "type": "image/webp",
+    "bytes": 84058,
+    "matches_local": true,
+    "cache_status": "MISS",
+    "download_elapsed_ms": 504
+  }
+}

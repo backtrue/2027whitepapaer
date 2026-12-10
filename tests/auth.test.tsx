@@ -89,10 +89,10 @@ async function session(
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Google 管理者登入", () => {
-  it("登入頁提供 Google 連結及唯一管理者帳號", () => {
+  it("登入頁提供 Google 連結，公開頁面保護管理者信箱", () => {
     const html = renderToStaticMarkup(<GoogleAdminLogin />);
     expect(html).toContain('href="/api/auth/google/start"');
-    expect(html).toContain("backtrue@gmail.com");
+    expect(html).not.toContain("backtrue@gmail.com");
     expect(html).not.toContain("<input");
     expect(renderToStaticMarkup(<GoogleAdminLogin checking />)).toContain(
       "正在確認登入狀態",
@@ -108,6 +108,7 @@ describe("Google 管理者登入", () => {
       base + "/api/auth/google/callback",
     );
     expect(first.url.searchParams.get("scope")).toBe("openid email");
+    expect(first.url.searchParams.has("login_hint")).toBe(false);
     expect(first.url.searchParams.get("code_challenge_method")).toBe("S256");
     expect(first.url.searchParams.get("state")).not.toBe(
       second.url.searchParams.get("state"),

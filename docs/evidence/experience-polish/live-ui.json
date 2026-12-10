@@ -1,0 +1,48 @@
+{
+  "base": "https://quiz.thinkwithblack.com",
+  "browser": "iab",
+  "submission": {
+    "questions": 25,
+    "objective_reviews": 20,
+    "role": "全局指揮官",
+    "axes": "M4/A4",
+    "result_route": "/result",
+    "open_dialogs": 0,
+    "difficulty": "inline optional form, skip and reopen verified",
+    "rating": 3,
+    "rating_persisted_after_refresh": true
+  },
+  "result_390": {
+    "viewport": 390,
+    "document_width": 390,
+    "cells": 20,
+    "reviews": 20,
+    "highlight": "M4 與 A4，目前測試定位"
+  },
+  "share_320": {
+    "viewport": 320,
+    "document_width": 320,
+    "cells": 20,
+    "highlight": "M4 與 A4，目前測試定位",
+    "portrait_ready": true
+  },
+  "skip_link_preserves_share_fragment": true,
+  "home_320": {
+    "portrait_count": 20,
+    "ready": 20,
+    "error_count": 0,
+    "document_width": 320
+  },
+  "public_admin_owner_email_visible": false,
+  "research_standalone": true,
+  "share_card_download": "2027-行銷人戰力測驗-測試圖卡 (11).png",
+  "image_retry_fixture": {
+    "origin": "http://127.0.0.1:4178",
+    "first_image_response": 503,
+    "error_text": "插畫載入中斷",
+    "retry_button": "重新載入",
+    "after_click": "same WebP with retry=1, aria-busy=false and error text removed"
+  },
+  "mobile_scope": "browser viewport override, physical mobile device not used",
+  "test_data": "one synthetic 25-question beta submission and three-star feedback saved; original data retained"
+}

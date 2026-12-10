@@ -1,0 +1,89 @@
+{
+  "environment": "iab local http://127.0.0.1:5173, actual browser viewport override",
+  "result": [
+    {
+      "viewport": 320,
+      "document_width": 320,
+      "matrix_cells": 20,
+      "highlight": "M4 與 A4，目前測試定位",
+      "reviews": 20,
+      "matrix_width": 276
+    },
+    {
+      "viewport": 390,
+      "document_width": 390,
+      "matrix_cells": 20,
+      "highlight": "M4 與 A4，目前測試定位",
+      "reviews": 20,
+      "matrix_width": 346
+    },
+    {
+      "viewport": 768,
+      "document_width": 768,
+      "matrix_cells": 20,
+      "highlight": "M4 與 A4，目前測試定位",
+      "reviews": 20,
+      "matrix_width": 381.2265625
+    },
+    {
+      "viewport": 1440,
+      "document_width": 1440,
+      "matrix_cells": 20,
+      "highlight": "M4 與 A4，目前測試定位",
+      "reviews": 20,
+      "matrix_width": 537.625
+    }
+  ],
+  "shared_result": [
+    {
+      "viewport": 320,
+      "document_width": 320,
+      "matrix_cells": 20,
+      "highlight": "M4 與 A2，目前測試定位",
+      "image_busy": false
+    },
+    {
+      "viewport": 390,
+      "document_width": 390,
+      "matrix_cells": 20,
+      "highlight": "M4 與 A2，目前測試定位",
+      "image_busy": false
+    },
+    {
+      "viewport": 768,
+      "document_width": 768,
+      "matrix_cells": 20,
+      "highlight": "M4 與 A2，目前測試定位",
+      "image_busy": false
+    },
+    {
+      "viewport": 1440,
+      "document_width": 1440,
+      "matrix_cells": 20,
+      "highlight": "M4 與 A2，目前測試定位",
+      "image_busy": false
+    }
+  ],
+  "interaction": {
+    "new_25_question_submission": {
+      "route": "/result",
+      "role": "全局指揮官",
+      "open_dialogs": 0,
+      "objective_reviews": 20,
+      "difficulty": "inline optional form after share"
+    },
+    "difficulty_skip_and_reopen": true,
+    "difficulty_three_stars_saved_and_survived_refresh": true,
+    "progress_refresh_at_question_3": true,
+    "question_10_document_width": 390,
+    "result_portrait_ready": true,
+    "shared_m4a2": "成長佈局者",
+    "shared_m4a4": "全局指揮官",
+    "invalid_m5_link": "這個分享連結需要完整的雙軸定位",
+    "empty_result_canonical_path": "/",
+    "research": "standalone notice page",
+    "admin_public_text": "使用已授權的 Google 帳號登入",
+    "preview_href": "/share#m=M4&a=A4"
+  },
+  "scope": "browser viewport checks; physical mobile device not used"
+}

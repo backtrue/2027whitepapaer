@@ -22,6 +22,7 @@ for (const secret of [
   "minimum_evidence",
   "payload_hash",
   "rules_json",
+  "backtrue@gmail.com",
   ...Object.values(
     JSON.parse(readFileSync("fixtures/explanations-v7.json", "utf8")),
   ),

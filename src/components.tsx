@@ -20,9 +20,11 @@ export function Brand() {
 export function Matrix({
   result,
   counts,
+  position,
 }: {
   result?: QuizResult;
   counts?: Record<string, number>;
+  position?: { M: string; A: string };
 }) {
   return (
     <div className="matrix-wrap">
@@ -50,8 +52,8 @@ export function Matrix({
                   : result &&
                     !supportsFullMatrix(result) &&
                     (isAdvancedTopic(m) || isAdvancedTopic(a));
-                const active =
-                  result?.position?.M === m && result.position.A === a;
+                const selected = position ?? result?.position;
+                const active = selected?.M === m && selected.A === a;
                 return (
                   <td
                     key={m}

@@ -1,8 +1,17 @@
-import atlas from "../design/roles-v1/role-atlas-no-labels-v2.png";
+import atlas from "../design/roles-v1/role-atlas-no-labels-v2.webp";
 import type { MarketingRole } from "./roles";
 
 export const roleAtlasUrl = atlas;
 export const roleAtlasSize = { width: 1122, height: 1402 };
+const portraits = import.meta.glob<string>(
+  "../design/roles-v1/portraits/*.webp",
+  { eager: true, query: "?url", import: "default" },
+);
+export function rolePortraitUrl(role: MarketingRole) {
+  const url = portraits[`../design/roles-v1/portraits/${role.code}.webp`];
+  if (!url) throw new Error("角色插畫資產需確認");
+  return url;
+}
 export function rolePortraitRegion(role: MarketingRole) {
   const columns = [
     { x: 8, width: 273 },

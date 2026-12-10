@@ -1,0 +1,15 @@
+
+> marketing-readiness-2027@0.1.0 test
+> vitest run --maxWorkers=1 --hookTimeout=120000 --testTimeout=60000
+
+
+ RUN  v5.1.2 /Volumes/SD/Codex-Repos/2027whitepaper
+
+
+ Test Files  12 passed (12)
+      Tests  271 passed (271)
+   Start at  18:41:19
+   Duration  11.42s (tests 62%, import 32%, transform 6%)
+
+    Isolate  12 workers spawned · ~84ms startup each (spawn + environment, per file)
+             at least ~919ms faster with isolate: false — reuses workers across files instead of one per file

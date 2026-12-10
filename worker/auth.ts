@@ -156,7 +156,6 @@ export async function adminAuth(
       code_challenge: challenge,
       code_challenge_method: "S256",
       prompt: "select_account",
-      login_hint: ADMIN_EMAIL,
     }).toString();
     return redirect(login.href, [setCookie(FLOW, flow, 600)]);
   }

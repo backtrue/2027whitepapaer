@@ -1,0 +1,247 @@
+{
+  "source_bytes": 2214598,
+  "all_20_identical_to_original_regions": true,
+  "largest_portrait_bytes": 84058,
+  "portraits": [
+    {
+      "role": "M0A1",
+      "source_region": {
+        "x": 8,
+        "y": 8,
+        "width": 273,
+        "height": 269
+      },
+      "bytes": 73952,
+      "pixels_identical": true,
+      "rgba_sha256": "a2f071df6569c8f054ced78f7fc9279a36262587d767a44d56eac7c5b85d8f03"
+    },
+    {
+      "role": "M0A2",
+      "source_region": {
+        "x": 291,
+        "y": 8,
+        "width": 263,
+        "height": 269
+      },
+      "bytes": 71782,
+      "pixels_identical": true,
+      "rgba_sha256": "e335347008c617b7432194fe301a76fc614bc43bd3b516c0d6388b558e84e8d2"
+    },
+    {
+      "role": "M0A3",
+      "source_region": {
+        "x": 564,
+        "y": 8,
+        "width": 268,
+        "height": 269
+      },
+      "bytes": 70062,
+      "pixels_identical": true,
+      "rgba_sha256": "49d6ccd8f599b13c7414b2b9b09e235a1db3618460be3c2f2a75b26e4b8f63de"
+    },
+    {
+      "role": "M0A4",
+      "source_region": {
+        "x": 842,
+        "y": 8,
+        "width": 272,
+        "height": 269
+      },
+      "bytes": 76950,
+      "pixels_identical": true,
+      "rgba_sha256": "b2fe63d18736397b9c8cd21441da46e2b9443d71104e11d3d94c5841df2474ae"
+    },
+    {
+      "role": "M1A1",
+      "source_region": {
+        "x": 8,
+        "y": 286,
+        "width": 273,
+        "height": 278
+      },
+      "bytes": 77006,
+      "pixels_identical": true,
+      "rgba_sha256": "6215b4d8397ce562c0d454bf0a52d371d873cbfe0818d80800e4b72952a9f5ed"
+    },
+    {
+      "role": "M1A2",
+      "source_region": {
+        "x": 291,
+        "y": 286,
+        "width": 263,
+        "height": 278
+      },
+      "bytes": 70392,
+      "pixels_identical": true,
+      "rgba_sha256": "0192f5f48f39da8411c5a5eb86e97c37cc9a8fb259930f145a0ff1019062e407"
+    },
+    {
+      "role": "M1A3",
+      "source_region": {
+        "x": 564,
+        "y": 286,
+        "width": 268,
+        "height": 278
+      },
+      "bytes": 76304,
+      "pixels_identical": true,
+      "rgba_sha256": "abd1ee9655eb5c6c17b1f3c90420c765e1eb6c3e75785c283900c3b5d6a78a54"
+    },
+    {
+      "role": "M1A4",
+      "source_region": {
+        "x": 842,
+        "y": 286,
+        "width": 272,
+        "height": 278
+      },
+      "bytes": 73326,
+      "pixels_identical": true,
+      "rgba_sha256": "8dfadbfb357fdac1930aa792e1aa5b490b108985eec5fa6a15de4ce2afbe4ba6"
+    },
+    {
+      "role": "M2A1",
+      "source_region": {
+        "x": 8,
+        "y": 573,
+        "width": 273,
+        "height": 252
+      },
+      "bytes": 69378,
+      "pixels_identical": true,
+      "rgba_sha256": "a93fa177f93edf7d7d5f1c1d7516d6c3c8a1f7a66d8e936614037d0498d5822b"
+    },
+    {
+      "role": "M2A2",
+      "source_region": {
+        "x": 291,
+        "y": 573,
+        "width": 263,
+        "height": 252
+      },
+      "bytes": 62748,
+      "pixels_identical": true,
+      "rgba_sha256": "0445c22a027c0b349fbd1b06cc96da8fb03bf40ce8e2efcc075e89a29660a989"
+    },
+    {
+      "role": "M2A3",
+      "source_region": {
+        "x": 564,
+        "y": 573,
+        "width": 268,
+        "height": 252
+      },
+      "bytes": 65262,
+      "pixels_identical": true,
+      "rgba_sha256": "7201871bb72ff07225f9b1f4e27f5ac15e7e19c35dfde35e3ea06da571ec2f61"
+    },
+    {
+      "role": "M2A4",
+      "source_region": {
+        "x": 842,
+        "y": 573,
+        "width": 272,
+        "height": 252
+      },
+      "bytes": 70708,
+      "pixels_identical": true,
+      "rgba_sha256": "2db0747ae4d6a7ab072e34d32177a91e3e772348f34fa2c27a9685b80da7844f"
+    },
+    {
+      "role": "M3A1",
+      "source_region": {
+        "x": 8,
+        "y": 835,
+        "width": 273,
+        "height": 253
+      },
+      "bytes": 64702,
+      "pixels_identical": true,
+      "rgba_sha256": "358ee7b6c5ef93123b4f2c44618482bfec73e92842e87b7bea3a417db7847c62"
+    },
+    {
+      "role": "M3A2",
+      "source_region": {
+        "x": 291,
+        "y": 835,
+        "width": 263,
+        "height": 253
+      },
+      "bytes": 63672,
+      "pixels_identical": true,
+      "rgba_sha256": "42cfdabc45efb31a62f9fb1f13d26205d7cd86604f09f3fcd89f1c4b128b9986"
+    },
+    {
+      "role": "M3A3",
+      "source_region": {
+        "x": 564,
+        "y": 835,
+        "width": 268,
+        "height": 253
+      },
+      "bytes": 69978,
+      "pixels_identical": true,
+      "rgba_sha256": "d239d5f37e262f71f8dbf9fa72ba039b534e7ef863d34d53382a13610e45f116"
+    },
+    {
+      "role": "M3A4",
+      "source_region": {
+        "x": 842,
+        "y": 835,
+        "width": 272,
+        "height": 253
+      },
+      "bytes": 69444,
+      "pixels_identical": true,
+      "rgba_sha256": "4b1de7726ea76ebfb96f243f1987f5114044e222d356f6bc8b994f269220f3f5"
+    },
+    {
+      "role": "M4A1",
+      "source_region": {
+        "x": 8,
+        "y": 1099,
+        "width": 273,
+        "height": 294
+      },
+      "bytes": 81666,
+      "pixels_identical": true,
+      "rgba_sha256": "c7d02dffccd40d0a3f711fa0ca61ea3f2c3cae3e3355887ad6110944c76b6273"
+    },
+    {
+      "role": "M4A2",
+      "source_region": {
+        "x": 291,
+        "y": 1099,
+        "width": 263,
+        "height": 294
+      },
+      "bytes": 75370,
+      "pixels_identical": true,
+      "rgba_sha256": "74dca74d216e958afc0c966fe663bbc98e708421a80ac21cd7ffaeaaae6f39e7"
+    },
+    {
+      "role": "M4A3",
+      "source_region": {
+        "x": 564,
+        "y": 1099,
+        "width": 268,
+        "height": 294
+      },
+      "bytes": 79486,
+      "pixels_identical": true,
+      "rgba_sha256": "0b4838ada3b6d50d58fa74d840e6b11bef88f210b121097c28bb8794d0d5ec1c"
+    },
+    {
+      "role": "M4A4",
+      "source_region": {
+        "x": 842,
+        "y": 1099,
+        "width": 272,
+        "height": 294
+      },
+      "bytes": 84058,
+      "pixels_identical": true,
+      "rgba_sha256": "d5de0104e2c39430b7c634a9e9d75b380e219e5e108e765cde8c9decd6ed2325"
+    }
+  ]
+}

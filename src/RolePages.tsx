@@ -1,10 +1,6 @@
-import { useEffect, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, ChevronRight, Layers3 } from "lucide-react";
-import {
-  roleAtlasUrl,
-  roleAtlasSize,
-  rolePortraitRegion,
-} from "./role-portrait";
+import { rolePortraitUrl, rolePortraitRegion } from "./role-portrait";
 import type { QuizResult } from "../shared/types";
 import {
   marketingStages,
@@ -24,23 +20,54 @@ export function RolePortrait({
 }) {
   const region = rolePortraitRegion(role),
     edge = Math.max(region.width, region.height);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
+  const [retry, setRetry] = useState(0);
+  const sourceUrl = rolePortraitUrl(role);
+  const imageUrl = retry ? `${sourceUrl}?retry=${retry}` : sourceUrl;
   return (
     <div
       className={`role-portrait${large ? " role-portrait-large" : ""}`}
-      role="img"
-      aria-label={`${role.name}角色插畫`}
+      aria-busy={loadState === "loading"}
     >
-      <span
+      <img
+        key={retry}
         className="role-portrait-art"
-        aria-hidden="true"
+        src={imageUrl}
+        alt={`${role.name}角色插畫`}
+        role="img"
+        aria-label={`${role.name}角色插畫`}
+        width={region.width}
+        height={region.height}
+        decoding="async"
+        loading={large ? "eager" : "lazy"}
+        onLoad={() => setLoadState("ready")}
+        onError={() => setLoadState("error")}
         style={{
-          backgroundImage: `url(${roleAtlasUrl})`,
-          backgroundSize: `${(roleAtlasSize.width / region.width) * 100}% ${(roleAtlasSize.height / region.height) * 100}%`,
-          backgroundPosition: `${(region.x / (roleAtlasSize.width - region.width)) * 100}% ${(region.y / (roleAtlasSize.height - region.height)) * 100}%`,
+          opacity: loadState === "ready" ? 1 : 0,
           width: `${(region.width / edge) * 100}%`,
           height: `${(region.height / edge) * 100}%`,
         }}
       />
+      {loadState !== "ready" && (
+        <div className="portrait-message">
+          <span role="status">
+            {loadState === "error" ? "插畫載入中斷" : "插畫載入中"}
+          </span>
+          {loadState === "error" && (
+            <button
+              type="button"
+              onClick={() => {
+                setLoadState("loading");
+                setRetry((n) => n + 1);
+              }}
+            >
+              重新載入
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
