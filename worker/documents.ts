@@ -17,17 +17,18 @@ const FALLBACK_SHELL = `<!doctype html>
 
 /**
  * 讀取建置後的 HTML 殼。沒有靜態資源時改用最小殼，讓預先渲染的文字仍然存在。
+ * 靜態資源預設會把 /index.html 導向 /，而且資源綁定不會跟著走，所以這裡直接讀取 /。
  */
 async function loadShell(
   assets: Fetcher | undefined,
   origin: string,
 ): Promise<string> {
   if (!assets) return FALLBACK_SHELL;
-  const response = await assets.fetch(
-    new Request(new URL("/index.html", origin)),
-  );
-  if (!response.ok) return FALLBACK_SHELL;
-  return response.text();
+  const response = await assets.fetch(new Request(new URL("/", origin)));
+  const type = response.headers.get("content-type") ?? "";
+  if (!response.ok || (type && !type.includes("html"))) return FALLBACK_SHELL;
+  const html = await response.text();
+  return html.includes('id="root"') ? html : FALLBACK_SHELL;
 }
 
 function bodyResponse(
