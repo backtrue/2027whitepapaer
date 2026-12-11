@@ -72,6 +72,18 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
 }
+.role-card-wrap {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.role-whitepaper {
+  color: #3c6a51;
+  font-size: 13px;
+  line-height: 1.6;
+  text-underline-offset: 3px;
+}
 .role-card {
   display: block;
   min-width: 0;
@@ -480,11 +492,11 @@
   padding: 4px;
   line-height: 1.9;
 }
+.site-footer a {
+  margin-left: 0;
+}
 .site-footer a.footer-role-link {
   margin-left: auto;
-}
-.site-footer a.footer-role-link + a {
-  margin-left: 0;
 }
 @media (max-width: 1000px) {
   .home-role-grid {

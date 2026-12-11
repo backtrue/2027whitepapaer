@@ -14,6 +14,9 @@ import { calculateStatistics, exportCsv, type RawRecord } from "./statistics";
 import type { Answer, DifficultyRating, Receipt } from "../shared/types";
 import { adminAuth, requireAdmin, type AuthEnv } from "./auth";
 import { submittedReview } from "./review";
+import { publicSiteResponse } from "./documents";
+import { shouldNoindex } from "../shared/documents";
+import { trackingHosts } from "../shared/tracking";
 
 export interface Env extends AuthEnv {
   DB: D1Database;
@@ -342,12 +345,16 @@ export default {
         new URL(request.url).origin !== env.ADMIN_ORIGIN
       )
         response = Response.redirect(env.ADMIN_ORIGIN + "/admin", 302);
-      else
-        response = new URL(request.url).pathname.startsWith("/api/")
-          ? await api(request, env)
+      else if (new URL(request.url).pathname.startsWith("/api/"))
+        response = await api(request, env);
+      else {
+        const published = await publicSiteResponse(request, env.ASSETS);
+        response = published
+          ? published
           : env.ASSETS
             ? await env.ASSETS.fetch(request)
             : new Response("Not found", { status: 404 });
+      }
     } catch (error) {
       response =
         error instanceof InputError
@@ -362,19 +369,26 @@ export default {
       "Permissions-Policy",
       "camera=(), microphone=(), geolocation=()",
     );
-    const scripts =
-      env.APP_ENV === "development" ? "'self' 'unsafe-inline'" : "'self'";
-    const connections =
+    const scripts = [
+      env.APP_ENV === "development" ? "'self' 'unsafe-inline'" : "'self'",
+      ...trackingHosts.script,
+    ].join(" ");
+    const connections = [
       env.APP_ENV === "development"
         ? "'self' ws://127.0.0.1:* ws://localhost:*"
-        : "'self'";
+        : "'self'",
+      ...trackingHosts.connect,
+    ].join(" ");
+    const images = ["'self'", "data:", "blob:", ...trackingHosts.image].join(
+      " ",
+    );
     headers.set(
       "Content-Security-Policy",
-      `default-src 'self'; script-src ${scripts}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src ${connections}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`,
+      `default-src 'self'; script-src ${scripts}; style-src 'self' 'unsafe-inline'; img-src ${images}; font-src 'self'; connect-src ${connections}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`,
     );
     if (new URL(request.url).pathname.startsWith("/api/"))
       headers.set("Cache-Control", "no-store");
-    if (env.APP_ENV !== "production")
+    if (shouldNoindex(new URL(request.url).pathname))
       headers.set("X-Robots-Tag", "noindex, nofollow");
     return new Response(response.body, {
       status: response.status,

@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { publicSiteResponse, shouldNoindex } from "./site";
 
 export interface Env {
   ASSETS?: Fetcher;
@@ -443,10 +444,14 @@ export default {
         response = await webhookRoute(request, env);
       else if (url.pathname.startsWith("/api/"))
         response = json({ error: "請使用有效的白皮書服務路徑" }, 404);
-      else
-        response = env.ASSETS
-          ? await env.ASSETS.fetch(request)
-          : new Response("網站準備中", { status: 404 });
+      else {
+        const published = await publicSiteResponse(request, env.ASSETS);
+        response = published
+          ? published
+          : env.ASSETS
+            ? await env.ASSETS.fetch(request)
+            : new Response("網站準備中", { status: 404 });
+      }
     } catch (error) {
       response =
         error instanceof HttpError
@@ -470,8 +475,47 @@ export default {
     );
     if (url.pathname.startsWith("/api/"))
       headers.set("Cache-Control", "no-store");
-    if (env.APP_ENV !== "production")
+    if (env.APP_ENV !== "production" || shouldNoindex(url.pathname))
       headers.set("X-Robots-Tag", "noindex, nofollow");
+    const policy = headers.get("Content-Security-Policy") ?? "";
+    const script = policy
+      .split(";")
+      .find((part) => part.trim().startsWith("script-src"));
+    const type = headers.get("content-type") ?? "";
+    if (
+      request.method !== "HEAD" &&
+      type.includes("html") &&
+      script &&
+      !script.includes("unsafe-inline")
+    ) {
+      const html = await response.clone().text();
+      const hashes = await jsonLdHashes(html);
+      if (hashes.length)
+        headers.set(
+          "Content-Security-Policy",
+          policy.replace("script-src ", `script-src ${hashes.join(" ")} `),
+        );
+    }
     return new Response(response.body, { status: response.status, headers });
   },
 };
+
+/** 正式環境沒有 unsafe-inline，JSON-LD 需要對應的雜湊才不會被內容安全政策擋下。 */
+async function jsonLdHashes(html: string): Promise<string[]> {
+  const bodies = [
+    ...html.matchAll(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
+    ),
+  ].map((match) => match[1]);
+  const hashes: string[] = [];
+  for (const body of bodies) {
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(body),
+    );
+    let binary = "";
+    for (const byte of new Uint8Array(digest)) binary += String.fromCharCode(byte);
+    hashes.push(`'sha256-${btoa(binary)}'`);
+  }
+  return hashes;
+}

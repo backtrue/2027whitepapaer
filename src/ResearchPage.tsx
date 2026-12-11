@@ -1,4 +1,5 @@
 import { ResearchNotice } from "./ResearchNotice";
+import { FRAMEWORK_LINE, whitepaperUrl } from "../shared/links";
 
 export function ResearchPage() {
   return (
@@ -16,6 +17,10 @@ export function ResearchPage() {
         正式版本將累積匿名樣本，供《2027
         行銷人才職能白皮書》分析。研究結論將揭露招募管道與樣本限制，以有效完成樣本為分母
       </p>
+      <p>{FRAMEWORK_LINE}</p>
+      <a className="secondary" href={whitepaperUrl("research", "research")}>
+        看白皮書
+      </a>
       <a className="secondary" href="/">
         回到測驗首頁
       </a>

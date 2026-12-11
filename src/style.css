@@ -468,11 +468,65 @@ fieldset {
   color: #738278;
 }
 .site-footer a {
-  margin-left: auto;
+  margin-left: 0;
   text-underline-offset: 4px;
 }
 .site-footer span:first-child {
   font-weight: 550;
+}
+.analytics-settings {
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.analytics-consent {
+  position: fixed;
+  z-index: 20;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 8px 30px #255c5714;
+  color: var(--ink);
+}
+.analytics-consent h2 {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.analytics-consent p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #52685c;
+}
+.analytics-consent a {
+  margin-left: 6px;
+}
+.analytics-actions {
+  display: flex;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+.analytics-actions button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #edf4ef;
+}
+.analytics-actions button:last-child {
+  background: #255c57;
+  color: #fff;
 }
 .narrow {
   max-width: 700px;
@@ -986,6 +1040,32 @@ fieldset {
   color: #55735d;
   margin: 13px 0 4px;
   overflow-wrap: anywhere;
+}
+.whitepaper-cta {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0 28px;
+  padding: 22px 24px;
+  background: #f4f8f5;
+  border: 1px solid #d7e4dc;
+  border-radius: 14px;
+}
+.whitepaper-cta h2 {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+.whitepaper-cta p {
+  color: #52685c;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.whitepaper-cta .primary {
+  flex: 0 0 auto;
+}
+.shared-cta {
+  margin-top: 18px;
 }
 .result-disclaimer {
   text-align: center;
@@ -1663,9 +1743,30 @@ fieldset {
     gap: 12px;
     margin-top: 21px;
   }
-  .share-actions button {
+  .share-actions button,
+  .share-actions a {
     font-size: 13px;
     padding: 14px 20px;
+  }
+  .whitepaper-cta {
+    display: block;
+    padding: 18px 16px;
+  }
+  .whitepaper-cta .primary {
+    width: 100%;
+    margin-top: 14px;
+  }
+  .analytics-consent {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    display: block;
+  }
+  .analytics-actions {
+    margin-top: 12px;
+  }
+  .analytics-actions button {
+    flex: 1;
   }
   .result-disclaimer {
     font-size: 10px;
