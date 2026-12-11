@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "thinkwithblack-whitepaper-2027",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-06",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "binding": "ASSETS", "directory": "./dist/client", "not_found_handling": "single-page-application", "run_worker_first": true },
+  "vars": { "APP_ENV": "development", "PDF_VERSION": "v0.2", "SITE_URL": "http://127.0.0.1:5187" },
+  "d1_databases": [{ "binding": "DB", "database_name": "whitepaper-2027-local", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }]
+}
