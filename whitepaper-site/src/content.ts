@@ -110,4 +110,21 @@ export const aLevels = [
     detail: "推動團隊實際採用，承接訓練、異常與持續維護",
   },
 ];
-export const quizUrl = "https://quiz.thinkwithblack.com/";
+const QUIZ_ORIGIN = "https://quiz.thinkwithblack.com/";
+
+/** 測驗站首頁。路徑請改用 quizLink，避免把導流參數黏在路徑前面。 */
+export const quizUrl = QUIZ_ORIGIN;
+
+/**
+ * 連到測驗站的網址。
+ * 來源與媒介固定為白皮書導流，campaign 用來區分首頁、頁尾或角色。
+ */
+export function quizLink(path = "", campaign = "site"): string {
+  const url = new URL(path.replace(/^\//, ""), QUIZ_ORIGIN);
+  url.searchParams.set("utm_source", "whitepaper");
+  url.searchParams.set("utm_medium", "referral");
+  url.searchParams.set("utm_campaign", campaign);
+  const content = path.replace(/^\//, "").replaceAll("/", "-");
+  if (content) url.searchParams.set("utm_content", content);
+  return url.href;
+}

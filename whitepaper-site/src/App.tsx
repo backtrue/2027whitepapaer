@@ -29,7 +29,7 @@ import {
   mLevels,
   aLevels,
   chapterDescriptions,
-  quizUrl,
+  quizLink,
 } from "./content";
 
 import { ChapterPreview } from "./ChapterPreview";
@@ -112,9 +112,9 @@ function Footer() {
           <a href="https://thinkwithblack.com/marketing-skills/">探索 Marketing Skills →</a>
         </div>
         <nav className="footer-links" aria-label="頁尾導覽">
-          <a href={`${quizUrl}roles`}>角色圖鑑</a>
-          <a href={`${quizUrl}research`}>研究說明</a>
-          <a href={`${quizUrl}admin`}>研究後台</a>
+          <a href={quizLink("roles", "footer")}>角色圖鑑</a>
+          <a href={quizLink("research", "footer")}>研究說明</a>
+          <a href={quizLink("admin", "footer")}>研究後台</a>
           <a href="https://eccal.thinkwithblack.com/privacy-policy">隱私權政策</a>
           <a href="https://eccal.thinkwithblack.com/terms-of-service">服務條款</a>
         </nav>
@@ -239,8 +239,6 @@ function Hero() {
         <p className="edition-line">
           邱煜庭（小黑老師）著
           <span />8 章完整內容
-          <span />
-          v0.2 審閱版
         </p>
       </div>
       <Book />
@@ -371,7 +369,7 @@ function Framework() {
                 <p>{a.detail}</p>
               </div>
             </div>
-            <a href={`${quizUrl}roles/${selected}`} className="role-more">
+            <a href={quizLink(`roles/${selected}`, "role")} className="role-more">
               查看角色與技能 <ExternalLink size={14} />
             </a>
           </div>
@@ -554,7 +552,6 @@ function ClaimForm() {
         </ul>
         <div className="publication-edition">
           <BookOpen size={16} />
-          <span>目前提供 v0.2 審閱版</span>
           <a href={routes.overview}>先看章節重點</a>
         </div>
       </div>
@@ -701,7 +698,7 @@ function QuizBridge() {
           <p>25 題開發測試版，線上初步推定至 M2、A2</p>
         </div>
       </div>
-      <a className="button secondary" href={quizUrl}>
+      <a className="button secondary" href={quizLink("", "quiz")}>
         體驗行銷人戰力測驗 <ExternalLink size={15} />
       </a>
     </aside>

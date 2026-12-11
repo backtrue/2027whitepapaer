@@ -49,7 +49,7 @@ export function ChapterPreview({ id }: { id: string }) {
           </a>)}</nav>
         </details>
         <a className="research-side-claim" href="/#download"><Download size={15} />領取完整 PDF</a>
-        <small>邱煜庭（小黑老師）著<br />v0.2 審閱版</small>
+        <small>邱煜庭（小黑老師）著</small>
       </aside>
       <article className="research-article">
         <div className="research-topline"><span>{chapter ? `第${"一二三四五六七八"[index]}章` : "2027 行銷人才職能白皮書"}</span><a href="/#download">領取全文<ArrowUpRight size={15} /></a></div>
