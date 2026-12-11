@@ -1,18 +1,21 @@
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { shareStartPath } from "../shared/links";
 import { getRole } from "./roles";
 import { RolePortrait } from "./RolePages";
 import { Matrix } from "./components";
-import { parseSharedPosition, sharedAxisLabel } from "./result-sharing";
+import { currentSharedPosition, sharedAxisLabel } from "./result-sharing";
 
 export function SharedResult() {
-  const [position, setPosition] = useState(() =>
-    parseSharedPosition(location.hash),
-  );
+  const [position, setPosition] = useState(() => currentSharedPosition());
   useEffect(() => {
-    const update = () => setPosition(parseSharedPosition(location.hash));
+    const update = () => setPosition(currentSharedPosition());
     window.addEventListener("hashchange", update);
-    return () => window.removeEventListener("hashchange", update);
+    window.addEventListener("popstate", update);
+    return () => {
+      window.removeEventListener("hashchange", update);
+      window.removeEventListener("popstate", update);
+    };
   }, []);
   const role = position ? getRole(position.M + position.A) : undefined;
   useEffect(() => {
@@ -30,6 +33,10 @@ export function SharedResult() {
             ? "從行銷專業與 AI 工作能力，看見不同的協作特色"
             : "這個分享連結需要完整的雙軸定位"}
         </p>
+        <a className="primary shared-cta" href={shareStartPath(role?.code)}>
+          我也來測
+          <ArrowRight size={18} />
+        </a>
       </section>
       {position && (
         <>
@@ -71,8 +78,8 @@ export function SharedResult() {
         </>
       )}
       <section className="shared-start">
-        <a href="/quiz" className="primary">
-          開始我的測驗
+        <a href={shareStartPath(role?.code)} className="primary">
+          我也來測
           <ArrowRight size={18} />
         </a>
         <p>25 題，探索自己的行銷戰力角色</p>

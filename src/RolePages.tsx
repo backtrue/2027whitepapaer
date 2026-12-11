@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, ChevronRight, Layers3 } from "lucide-react";
 import { rolePortraitUrl, rolePortraitRegion } from "./role-portrait";
 import type { QuizResult } from "../shared/types";
+import { ROLE_WHITEPAPER_LINK, whitepaperUrl } from "../shared/links";
 import {
   marketingStages,
   roles,
@@ -73,24 +74,29 @@ export function RolePortrait({
 }
 export function RoleCard({ role }: { role: MarketingRole }) {
   return (
-    <a
-      className="role-card"
-      href={rolePath(role)}
-      aria-label={`${role.name}，${role.M} × ${role.A}，查看角色與技能`}
-    >
-      <RolePortrait role={role} />
-      <div className="role-card-copy">
-        <p className="role-card-code">
-          {role.M} × {role.A}
-        </p>
-        <h3>{role.name}</h3>
-        <p className="role-card-axis">{role.aiStages.at(-1)!.label}</p>
-        <span className="role-card-link">
-          查看角色與技能
-          <ArrowRight size={16} aria-hidden="true" />
-        </span>
-      </div>
-    </a>
+    <div className="role-card-wrap">
+      <a
+        className="role-card"
+        href={rolePath(role)}
+        aria-label={`${role.name}，${role.M} × ${role.A}，查看角色與技能`}
+      >
+        <RolePortrait role={role} />
+        <div className="role-card-copy">
+          <p className="role-card-code">
+            {role.M} × {role.A}
+          </p>
+          <h3>{role.name}</h3>
+          <p className="role-card-axis">{role.aiStages.at(-1)!.label}</p>
+          <span className="role-card-link">
+            查看角色與技能
+            <ArrowRight size={16} aria-hidden="true" />
+          </span>
+        </div>
+      </a>
+      <a className="role-whitepaper" href={whitepaperUrl("roles", role.code)}>
+        {ROLE_WHITEPAPER_LINK}
+      </a>
+    </div>
   );
 }
 export function HomeRolePreview() {
@@ -333,6 +339,9 @@ export function RoleDetail({ role }: { role: MarketingRole }) {
         <a className="secondary" href="/roles">
           <ArrowLeft size={17} />
           返回角色圖鑑
+        </a>
+        <a className="secondary" href={whitepaperUrl("roles", role.code)}>
+          {ROLE_WHITEPAPER_LINK}
         </a>
         <a className="primary" href="/">
           前往測驗首頁

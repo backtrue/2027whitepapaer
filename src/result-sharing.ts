@@ -1,5 +1,6 @@
 import type { QuizResult } from "../shared/types";
 import { matrixLevels } from "../shared/screening";
+import { roleSharePath } from "../shared/links";
 import { getRole, levelTitle } from "./roles";
 
 export type SharedPosition = { M: string; A: string };
@@ -18,6 +19,25 @@ export function parseSharedPosition(hash: string): SharedPosition | null {
   const M = params.get("m")!,
     A = params.get("a")!;
   return valid("M", M) && valid("A", A) ? { M, A } : null;
+}
+
+/**
+ * 路徑式分享優先，例如 /share/M3A1。
+ * 舊連結仍可從 #m= 與 #a= 讀取，而且只接受雙軸代碼。
+ */
+export function readSharedPosition(
+  pathname = "",
+  hash = "",
+): SharedPosition | null {
+  const match = pathname.match(/^\/share\/(M[0-4]A[1-4])\/?$/);
+  if (match) return { M: match[1].slice(0, 2), A: match[1].slice(2) };
+  return parseSharedPosition(hash);
+}
+
+/** 讀取目前網址上的分享定位。沒有瀏覽器位置時回傳 null。 */
+export function currentSharedPosition(): SharedPosition | null {
+  if (typeof location === "undefined") return null;
+  return readSharedPosition(location.pathname ?? "", location.hash ?? "");
 }
 export function sharedAxisLabel(value: string) {
   return value === "below_minimum"
@@ -47,6 +67,7 @@ export function personalResultPath(result: QuizResult): string {
       : result.position !== null
   )
     throw new Error("請重新開啟本次測驗結果後分享");
+  if (located) return roleSharePath(`${M}${A}`);
   return "/share#" + new URLSearchParams({ m: M, a: A }).toString();
 }
 export function personalResultUrl(result: QuizResult, origin: string): string {
@@ -54,7 +75,9 @@ export function personalResultUrl(result: QuizResult, origin: string): string {
 }
 export async function sharePersonalResult(result: QuizResult, origin: string) {
   const url = personalResultUrl(result, origin);
-  const position = parseSharedPosition(new URL(url).hash)!;
+  const parsed = new URL(url);
+  const position = readSharedPosition(parsed.pathname, parsed.hash);
+  if (!position) throw new Error("請重新開啟本次測驗結果後分享");
   const role = getRole(position.M + position.A);
   if (navigator.share) {
     await navigator.share({

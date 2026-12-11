@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
   personalResultUrl,
   parseSharedPosition,
+  readSharedPosition,
   sharePersonalResult,
 } from "../src/result-sharing";
 import { SharedResult } from "../src/SharedResult";
@@ -45,22 +46,25 @@ afterEach(() => vi.unstubAllGlobals());
 it.each(roles)("$code 分享連結只傳雙軸，接收頁名稱與級別一致", (role) => {
   const r = scoreQuiz(quiz, selected(role.row, role.column + 1));
   const url = new URL(personalResultUrl(r, base));
-  expect(url.pathname).toBe("/share");
+  expect(url.pathname).toBe(`/share/${role.code}`);
   expect(url.search).toBe("");
-  expect([...new URLSearchParams(url.hash.slice(1)).keys()].sort()).toEqual([
-    "a",
-    "m",
-  ]);
-  expect(parseSharedPosition(url.hash)).toEqual({ M: role.M, A: role.A });
+  expect(url.hash).toBe("");
+  expect(readSharedPosition(url.pathname, url.hash)).toEqual({
+    M: role.M,
+    A: role.A,
+  });
   expect(url.href).not.toMatch(
     /submission|answers|completed|role=|email|backtrue/,
   );
-  vi.stubGlobal("location", { hash: url.hash });
+  vi.stubGlobal("location", { pathname: url.pathname, hash: "" });
   const html = renderToStaticMarkup(<SharedResult />);
   expect(html).toContain(role.name);
   expect(html).toContain(`${role.M} ${role.marketingStages.at(-1)!.label}`);
   expect(html).toContain(`${role.A} ${role.aiStages.at(-1)!.label}`);
-  expect(html).toContain('href="/quiz"');
+  expect(html).toContain("我也來測");
+  expect(html).toContain("utm_source=share");
+  expect(html).toContain(`utm_content=${role.code}`);
+  expect(html).not.toContain('href="/quiz"');
   expect(html).not.toContain("正解");
   expect(html).not.toContain(receipt.submission_id);
   expect(rolePortraitUrl(role)).toMatch(new RegExp(role.code + "\\.webp"));
@@ -101,18 +105,18 @@ it("原生分享及複製分享都使用個人定位URL", async () => {
   vi.stubGlobal("navigator", { share, clipboard: { writeText } });
   await expect(sharePersonalResult(result, base)).resolves.toMatchObject({
     method: "native",
-    url: base + "/share#m=M4&a=A4",
+    url: base + "/share/M4A4",
   });
   expect(share).toHaveBeenCalledWith(
     expect.objectContaining({
       title: "我的行銷戰力角色：全局指揮官",
-      url: base + "/share#m=M4&a=A4",
+      url: base + "/share/M4A4",
     }),
   );
   expect(writeText).not.toHaveBeenCalled();
   vi.stubGlobal("navigator", { clipboard: { writeText } });
   await sharePersonalResult(result, base);
-  expect(writeText).toHaveBeenCalledWith(base + "/share#m=M4&a=A4");
+  expect(writeText).toHaveBeenCalledWith(base + "/share/M4A4");
 });
 it("取消原生分享保持取消行為，角色與軸值不一致時停止產生連結", async () => {
   const share = vi
@@ -138,7 +142,10 @@ it("結果先顯示角色和解析，難度回饋為末段inline表單且可略�
   );
   expect(html).toContain("稍後再填");
   expect(html).toContain("分享我的結果");
-  expect(html).toContain("/share#m=M4&amp;a=A4");
+  expect(html).toContain("/share/M4A4");
+  expect(html).toContain("領取《2027 行銷人才職能白皮書》");
+  expect(html).toContain("utm_campaign=result");
+  expect(html).toContain("utm_content=M4A4");
   vi.stubGlobal("sessionStorage", {
     getItem: () => JSON.stringify("dismissed"),
   });

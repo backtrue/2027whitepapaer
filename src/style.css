@@ -468,7 +468,7 @@ fieldset {
   color: #738278;
 }
 .site-footer a {
-  margin-left: auto;
+  margin-left: 0;
   text-underline-offset: 4px;
 }
 .site-footer span:first-child {
@@ -986,6 +986,32 @@ fieldset {
   color: #55735d;
   margin: 13px 0 4px;
   overflow-wrap: anywhere;
+}
+.whitepaper-cta {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0 28px;
+  padding: 22px 24px;
+  background: #f4f8f5;
+  border: 1px solid #d7e4dc;
+  border-radius: 14px;
+}
+.whitepaper-cta h2 {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+.whitepaper-cta p {
+  color: #52685c;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.whitepaper-cta .primary {
+  flex: 0 0 auto;
+}
+.shared-cta {
+  margin-top: 18px;
 }
 .result-disclaimer {
   text-align: center;
@@ -1663,9 +1689,18 @@ fieldset {
     gap: 12px;
     margin-top: 21px;
   }
-  .share-actions button {
+  .share-actions button,
+  .share-actions a {
     font-size: 13px;
     padding: 14px 20px;
+  }
+  .whitepaper-cta {
+    display: block;
+    padding: 18px 16px;
+  }
+  .whitepaper-cta .primary {
+    width: 100%;
+    margin-top: 14px;
   }
   .result-disclaimer {
     font-size: 10px;

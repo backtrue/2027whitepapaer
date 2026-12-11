@@ -38,10 +38,16 @@ import {
   isFullMatrixQuiz,
   supportsFullMatrix,
 } from "../shared/screening";
-import { levelTitle, resolveRoleRoute } from "./roles";
+import { getResultRole, levelTitle, resolveRoleRoute } from "./roles";
 import { QuestionPrompt } from "./QuestionPrompt";
 import { ResearchNotice } from "./ResearchNotice";
 import { AnswerReview } from "./AnswerReview";
+import {
+  FRAMEWORK_LINE,
+  isSharePath,
+  WHITEPAPER_BUTTON,
+  whitepaperUrl,
+} from "../shared/links";
 import {
   personalResultPath,
   personalResultUrl,
@@ -100,9 +106,9 @@ export function App() {
   );
   const roleRoute = resolveRoleRoute(path);
   const needsQuiz =
-    !["/admin", "/share", "/share/", "/research", "/research/"].includes(
-      path,
-    ) && roleRoute === null;
+    !["/admin", "/research", "/research/"].includes(path) &&
+    !isSharePath(path) &&
+    roleRoute === null;
   useEffect(() => {
     if (
       path === "/result" &&
@@ -158,7 +164,7 @@ export function App() {
         className="skip"
         href="#main"
         onClick={(event) => {
-          if (path === "/share" || path === "/share/") {
+          if (isSharePath(path)) {
             event.preventDefault();
             const main = document.getElementById("main");
             main?.focus();
@@ -192,8 +198,8 @@ export function App() {
         ) : (
           <RoleMissing />
         )
-      ) : path === "/share" || path === "/share/" ? (
-        <SharedResult />
+      ) : isSharePath(path) ? (
+        <SharedResult key={path} />
       ) : path === "/research" || path === "/research/" ? (
         <ResearchPage />
       ) : path === "/admin" ? (
@@ -228,6 +234,7 @@ export function App() {
           角色圖鑑
         </a>
         <a href="/research">研究說明</a>
+        <a href={whitepaperUrl("footer", "footer")}>白皮書</a>
         <a href="/admin">研究後台</a>
       </footer>
     </>
@@ -307,7 +314,7 @@ function Home({
           <div className="hero-meta">
             <span>
               <Clock3 size={16} />
-              預計 5–8 分鐘
+              預計 5 到 8 分鐘
             </span>
             <span>
               <ShieldCheck size={16} />
@@ -323,7 +330,6 @@ function Home({
               </button>
             </p>
           )}
-          <p className="time-note">完成時間為設計目標，將經試填驗證</p>
           <p className="time-note">
             開始前請先閱讀<a href="#research">匿名測試資料告知</a>
           </p>
@@ -408,6 +414,10 @@ function Home({
           <p>
             正式版本將累積匿名樣本，供《2027
             行銷人才職能白皮書》分析，協助理解參與者的行銷專業與 AI 工作能力分布
+          </p>
+          <p>{FRAMEWORK_LINE}</p>
+          <p>
+            <a href={whitepaperUrl("home", "home")}>看白皮書</a>
           </p>
           <ResearchNotice />
           <p>研究結論將揭露招募管道與樣本限制，以有效完成樣本為分母</p>
@@ -848,6 +858,22 @@ export function Result({
         ) : null}
       </section>
       <ResultRoleSummary result={result} />
+      <section
+        className="whitepaper-cta"
+        aria-labelledby="whitepaper-cta-title"
+      >
+        <div>
+          <h2 id="whitepaper-cta-title">想知道你這一格在團隊裡怎麼發揮？</h2>
+          <p>白皮書用同一套雙軸，講完整的八章。</p>
+        </div>
+        <a
+          className="primary"
+          href={whitepaperUrl("result", getResultRole(result)?.code)}
+        >
+          {WHITEPAPER_BUTTON}
+          <ArrowRight size={18} />
+        </a>
+      </section>
       <div className="result-axes">
         {(["M", "A"] as const).map((axis) => (
           <article
@@ -1000,6 +1026,12 @@ export function Result({
             <Share2 size={18} />
             分享我的結果
           </button>
+          <a
+            className="secondary"
+            href={whitepaperUrl("result", getResultRole(result)?.code)}
+          >
+            {WHITEPAPER_BUTTON}
+          </a>
         </div>
         <a
           className="personal-result-link"

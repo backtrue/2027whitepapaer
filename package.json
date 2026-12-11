@@ -32,6 +32,7 @@
     "esbuild": "^0.28.2",
     "miniflare": "^5.20261201.0-beta",
     "prettier": "^3.10.2",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",

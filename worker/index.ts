@@ -14,6 +14,8 @@ import { calculateStatistics, exportCsv, type RawRecord } from "./statistics";
 import type { Answer, DifficultyRating, Receipt } from "../shared/types";
 import { adminAuth, requireAdmin, type AuthEnv } from "./auth";
 import { submittedReview } from "./review";
+import { publicSiteResponse } from "./documents";
+import { shouldNoindex } from "../shared/documents";
 
 export interface Env extends AuthEnv {
   DB: D1Database;
@@ -342,12 +344,16 @@ export default {
         new URL(request.url).origin !== env.ADMIN_ORIGIN
       )
         response = Response.redirect(env.ADMIN_ORIGIN + "/admin", 302);
-      else
-        response = new URL(request.url).pathname.startsWith("/api/")
-          ? await api(request, env)
+      else if (new URL(request.url).pathname.startsWith("/api/"))
+        response = await api(request, env);
+      else {
+        const published = await publicSiteResponse(request, env.ASSETS);
+        response = published
+          ? published
           : env.ASSETS
             ? await env.ASSETS.fetch(request)
             : new Response("Not found", { status: 404 });
+      }
     } catch (error) {
       response =
         error instanceof InputError
@@ -374,7 +380,7 @@ export default {
     );
     if (new URL(request.url).pathname.startsWith("/api/"))
       headers.set("Cache-Control", "no-store");
-    if (env.APP_ENV !== "production")
+    if (shouldNoindex(new URL(request.url).pathname))
       headers.set("X-Robots-Tag", "noindex, nofollow");
     return new Response(response.body, {
       status: response.status,
