@@ -1,0 +1,41 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "account_id": "1011e1b1e32fe7670560f6949c99ff9e",
+  "name": "thinkwithblack-whitepaper-2027",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-06",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "whitepaper.thinkwithblack.com", "custom_domain": true }
+  ],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "vars": {
+    "APP_ENV": "production",
+    "PDF_VERSION": "v0.2",
+    "SITE_URL": "https://whitepaper.thinkwithblack.com"
+  },
+  "secrets": {
+    "required": [
+      "RESEND_API_KEY",
+      "RESEND_FROM",
+      "RESEND_REPLY_TO",
+      "RESEND_SEGMENT_ID",
+      "RESEND_TOPIC_ID",
+      "RESEND_WEBHOOK_SECRET"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "whitepaper-2027",
+      "database_id": "4ac47586-5223-47ba-b76c-b781be72195c",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
