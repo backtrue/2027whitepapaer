@@ -57,6 +57,7 @@ import { SharedResult } from "./SharedResult";
 import { ResearchPage } from "./ResearchPage";
 import { DRAFT_KEY, parseQuizDraft, type QuizDraft } from "./quiz-draft";
 import { createQuestionNavigationGuard } from "./quiz-navigation";
+import { AnalyticsConsent } from "./AnalyticsConsent";
 
 const RESULT_KEY = "marketing-quiz-result";
 function readSession<T>(key: string): T | null {
@@ -236,6 +237,7 @@ export function App() {
         <a href="/research">研究說明</a>
         <a href={whitepaperUrl("footer", "footer")}>白皮書</a>
         <a href="/admin">研究後台</a>
+        <AnalyticsConsent path={path} />
       </footer>
     </>
   );

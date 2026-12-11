@@ -474,6 +474,60 @@ fieldset {
 .site-footer span:first-child {
   font-weight: 550;
 }
+.analytics-settings {
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.analytics-consent {
+  position: fixed;
+  z-index: 20;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 8px 30px #255c5714;
+  color: var(--ink);
+}
+.analytics-consent h2 {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.analytics-consent p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #52685c;
+}
+.analytics-consent a {
+  margin-left: 6px;
+}
+.analytics-actions {
+  display: flex;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+.analytics-actions button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #edf4ef;
+}
+.analytics-actions button:last-child {
+  background: #255c57;
+  color: #fff;
+}
 .narrow {
   max-width: 700px;
   margin: 80px auto;
@@ -1701,6 +1755,18 @@ fieldset {
   .whitepaper-cta .primary {
     width: 100%;
     margin-top: 14px;
+  }
+  .analytics-consent {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    display: block;
+  }
+  .analytics-actions {
+    margin-top: 12px;
+  }
+  .analytics-actions button {
+    flex: 1;
   }
   .result-disclaimer {
     font-size: 10px;
