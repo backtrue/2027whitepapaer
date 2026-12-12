@@ -432,9 +432,10 @@ function bodyResponse(
   body: string,
   contentType: string,
   method: string,
+  status = 200,
 ): Response {
   return new Response(method === "HEAD" ? null : body, {
-    status: 200,
+    status,
     headers: {
       "Content-Type": contentType,
       "Cache-Control": "public, max-age=0, must-revalidate",
@@ -468,9 +469,26 @@ export async function publicSiteResponse(
   const doc = documentForPath(url.pathname, request.url);
   if (!doc) return null;
   const shell = await loadShell(assets, url.origin);
+  // 無效章節與 /read 本身是找不到的頁面，回 404，內容不變。
   return bodyResponse(
     renderDocument(shell, doc),
     "text/html; charset=utf-8",
     request.method,
+    doc.robots.startsWith("noindex") ? 404 : 200,
   );
+}
+
+/**
+ * 靜態資源用 single-page-application 模式，找不到的路徑會回 index.html 且狀態 200。
+ * 這裡把這種 HTML 回應改成 404，並補上 noindex；真正的靜態檔與轉址維持原樣。
+ */
+export async function notFoundStatus(response: Response): Promise<Response> {
+  const type = response.headers.get("content-type") ?? "";
+  if (response.status !== 200 || !type.includes("text/html")) return response;
+  let html = await response.text();
+  if (!/<meta\s+name=["']robots["']/i.test(html))
+    html = html.replace(/<\/head>/i, '<meta name="robots" content="noindex" />' + String.fromCharCode(10) + '</head>');
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  return new Response(html, { status: 404, headers });
 }
