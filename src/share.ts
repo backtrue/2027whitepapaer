@@ -77,12 +77,6 @@ export async function createShareCard(result: QuizResult): Promise<Blob> {
     64,
     490,
   );
-  ctx.font = '400 19px "PingFang TC", "Microsoft JhengHei", sans-serif';
-  ctx.fillText(
-    `題庫 ${result.version_id}　評分 ${result.rules_version}`,
-    64,
-    532,
-  );
   ctx.fillStyle = "#255C57";
   ctx.font = '500 22px "PingFang TC", "Microsoft JhengHei", sans-serif';
   ctx.fillText(`${location.origin}/`, 64, 581);

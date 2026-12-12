@@ -270,7 +270,7 @@ function shareDocument(origin: string, code: string): PublicDocument {
   if (!role || !axes) return shareFallback(origin);
   return page({
     title: `${role.name}｜2027 行銷人戰力測驗`,
-    description: `${role.summary}結果為初步測驗定位。`,
+    description: `${role.summary}。結果為初步測驗定位。`,
     canonical: `${origin}${roleSharePath(role.code)}`,
     image: `${origin}${roleCardPath(role.code)}`,
     imageAlt: `${role.name}，${levelTitle(role.M)} × ${levelTitle(role.A)}`,

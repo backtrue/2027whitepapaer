@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CONSENT_KEY, getTracking, type ConsentChoice } from "./tracking";
+import { CONSENT_KEY, getTracking, isTrackedPath, type ConsentChoice } from "./tracking";
 
 export function TrackingConsent() {
   const [open, setOpen] = useState(false);
@@ -42,6 +42,7 @@ export function TrackingConsent() {
     setOpen(false);
     settings.current?.focus({ preventScroll: true });
   }
+  if (!isTrackedPath(window.location.pathname)) return null;
   return <>
     <button id="twb-cookie-settings" className="cookie-settings" type="button" ref={settings} onClick={() => { setOpen(true); requestAnimationFrame(() => reject.current?.focus()); }}>Cookie 設定</button>
     {open && <section id="twb-cookie-consent" className="cookie-consent" role="region" aria-labelledby="twb-cookie-title" ref={banner}>
