@@ -107,9 +107,7 @@ describe("結果頁與分享圖卡的角色一致性", () => {
       canvas.toBlob.mock.invocationCallOrder[0],
     );
     expect(texts()).toContain("依本次作答呈現雙軸定位");
-    expect(texts()).toContain(
-      `題庫 ${result.version_id}　評分 ${result.rules_version}`,
-    );
+    expect(texts().some((t) => String(t).includes("題庫"))).toBe(false);
     expect(texts()).toContain("http://127.0.0.1:4173/");
   });
 

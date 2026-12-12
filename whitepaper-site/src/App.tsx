@@ -695,7 +695,7 @@ function QuizBridge() {
         </span>
         <div>
           <h3>也看看自己的下一步</h3>
-          <p>25 題開發測試版，線上初步推定至 M2、A2</p>
+          <p>25 題線上測驗，結果最高僅初步推定至 M2、A2</p>
         </div>
       </div>
       <a className="button secondary" href={quizLink("", "quiz")}>

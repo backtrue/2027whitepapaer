@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONSENT_KEY, createTracking, GA_ID, META_ID } from "../src/tracking";
+import { CONSENT_KEY, createTracking, isTrackedPath, GA_ID, META_ID } from "../src/tracking";
 
 function browser(choice: string | null = null, url = "https://whitepaper.thinkwithblack.com/read/chapter-2") {
   const storage = new Map<string, string>();
@@ -88,5 +88,29 @@ describe("GA 與 Meta 依系列網站的選擇載入", () => {
     expect(b.scripts).toHaveLength(2);
     b.tracking.applyChoice("rejected", true);
     expect(b.w[`ga-disable-${GA_ID}`]).toBe(true);
+  });
+});
+
+describe("找不到的頁面與 /admin 不追蹤", () => {
+  it("只追蹤正常公開頁", () => {
+    for (const p of ["/", "/privacy", "/read/overview", "/read/chapter-1", "/read/chapter-8", "/read/appendix", "/read/references", "/read/chapter-3/"])
+      expect(isTrackedPath(p)).toBe(true);
+    for (const p of ["/admin", "/admin/", "/admin/anything", "/no-such-page", "/read", "/read/nope", "/read/chapter-9"])
+      expect(isTrackedPath(p)).toBe(false);
+  });
+  it("已接受 Cookie 時，/admin 與找不到的頁面仍不載入 GA 與 Meta", () => {
+    for (const url of ["https://whitepaper.thinkwithblack.com/admin", "https://whitepaper.thinkwithblack.com/no-such-page"]) {
+      const b = browser("accepted", url);
+      b.tracking.applyChoice(b.tracking.readChoice());
+      expect(b.scripts).toHaveLength(0);
+      expect(b.w.fbq).toBeUndefined();
+      expect(b.ga().some((args: unknown[]) => args[0] === "event" || args[0] === "config")).toBe(false);
+    }
+  });
+  it("已接受 Cookie 時，正常頁仍送出 PageView", () => {
+    const b = browser("accepted", "https://whitepaper.thinkwithblack.com/");
+    b.tracking.applyChoice(b.tracking.readChoice());
+    expect(b.scripts).toHaveLength(2);
+    expect(b.meta()).toContainEqual(["trackSingle", META_ID, "PageView"]);
   });
 });

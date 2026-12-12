@@ -1,6 +1,21 @@
 export const GA_ID = "G-T2PJR9T5EN";
 export const META_ID = "1896556794468089";
 export const CONSENT_KEY = "twb-cookie-consent-v1";
+/** 只有正常公開頁才追蹤；找不到頁面、/admin 與無效章節都不載入追蹤。 */
+const TRACKED_PATHS = new Set([
+  "/",
+  "/privacy",
+  "/read/overview",
+  "/read/appendix",
+  "/read/references",
+  ...Array.from({ length: 8 }, (_, i) => "/read/chapter-" + (i + 1)),
+]);
+export function isTrackedPath(pathname: string): boolean {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  if (path === "/admin" || path.startsWith("/admin/")) return false;
+  return TRACKED_PATHS.has(path);
+}
+
 export type ConsentChoice = "accepted" | "rejected" | null;
 
 type PixelQueue = ((...args: unknown[]) => void) & {
@@ -56,6 +71,13 @@ export function createTracking(win: Window, doc: Document) {
     }
   }
   function applyChoice(choice: ConsentChoice, persist = false) {
+    if (!isTrackedPath(w.location.pathname)) {
+      if (persist && choice) {
+        try { w.localStorage.setItem(CONSENT_KEY, choice); } catch { /* 本頁沿用目前選擇 */ }
+      }
+      disable(true);
+      return;
+    }
     if (persist && choice) {
       try { w.localStorage.setItem(CONSENT_KEY, choice); } catch { /* 本頁沿用目前選擇 */ }
     }

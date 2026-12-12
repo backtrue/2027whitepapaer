@@ -681,8 +681,6 @@ export function Quiz({
       </section>
       <p className="quiz-footnote">
         依照實際情況回答，每一題都能返回修改
-        <br />
-        {quiz.version_id}　／　{quiz.rules_version}
       </p>
     </main>
   );
@@ -1053,8 +1051,6 @@ export function Result({
       <DifficultyFeedback key={receipt.submission_id} receipt={receipt} />
       <p className="result-disclaimer">
         本結果依本次作答產生，實際職能、職級與認證需搭配工作成果評估
-        <br />
-        題庫 {result.version_id}　／　評分 {result.rules_version}
       </p>
     </main>
   );
