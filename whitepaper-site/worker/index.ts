@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import { publicSiteResponse, shouldNoindex } from "./site";
+import { notFoundStatus, publicSiteResponse, shouldNoindex } from "./site";
 
 export interface Env {
   ASSETS?: Fetcher;
@@ -449,7 +449,7 @@ export default {
         response = published
           ? published
           : env.ASSETS
-            ? await env.ASSETS.fetch(request)
+            ? await notFoundStatus(await env.ASSETS.fetch(request))
             : new Response("網站準備中", { status: 404 });
       }
     } catch (error) {
